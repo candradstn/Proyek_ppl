@@ -11,8 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('channel_reservasis', function (Blueprint $table) {
-            $table->id();
+        Schema::create('channel_reservasi', function (Blueprint $table) {
+            $table->id('id_channel');
+            $table->string('nama_channel', 50);
+            $table->enum('skema_bayar_awal', ['Lunas', 'DP']);
+            $table->unsignedTinyInteger('persen_bayar_awal'); // 100 untuk Di Tempat, 30 untuk Online
             $table->timestamps();
         });
     }

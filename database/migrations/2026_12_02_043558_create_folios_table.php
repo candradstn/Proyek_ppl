@@ -11,8 +11,14 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('folios', function (Blueprint $table) {
-            $table->id();
+        Schema::create('folio', function (Blueprint $table) {
+            $table->id('id_folio');
+            $table->foreignId('id_checkin')->unique()->constrained('check_in', 'id_checkin');
+            $table->unsignedBigInteger('total_biaya_kamar');
+            $table->unsignedBigInteger('total_biaya_denda')->default(0);
+            $table->unsignedBigInteger('total_sudah_dibayar')->default(0);
+            $table->unsignedBigInteger('sisa_tagihan')->default(0);
+            $table->enum('status_folio', ['Aktif', 'Lunas'])->default('Aktif');
             $table->timestamps();
         });
     }

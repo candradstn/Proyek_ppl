@@ -11,8 +11,16 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('detail_folios', function (Blueprint $table) {
-            $table->id();
+        Schema::create('detail_folio', function (Blueprint $table) {
+            $table->id('id_detail_folio');
+            $table->foreignId('id_folio')->constrained('folio', 'id_folio')->cascadeOnDelete();
+            $table->foreignId('id_jenis_denda')->constrained('jenis_denda', 'id_jenis_denda');
+            $table->foreignId('id_pegawai')->constrained('users');
+            $table->dateTime('waktu_kejadian');
+            $table->unsignedInteger('jumlah')->default(1);
+            $table->unsignedBigInteger('nominal_satuan');
+            $table->unsignedBigInteger('subtotal');
+            $table->text('catatan_kejadian')->nullable();
             $table->timestamps();
         });
     }

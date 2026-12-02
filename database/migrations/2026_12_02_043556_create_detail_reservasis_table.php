@@ -11,8 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('detail_reservasis', function (Blueprint $table) {
-            $table->id();
+        Schema::create('detail_reservasi', function (Blueprint $table) {
+            $table->id('id_detail');
+            $table->foreignId('id_reservasi')->constrained('reservasi', 'id_reservasi')->cascadeOnDelete();
+            $table->foreignId('id_kamar')->constrained('kamar', 'id_kamar');
+            $table->unsignedBigInteger('harga_saat_pesan');
+            $table->unsignedBigInteger('subtotal');
             $table->timestamps();
         });
     }

@@ -11,8 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('tipe_kamars', function (Blueprint $table) {
-            $table->id();
+        Schema::create('tipe_kamar', function (Blueprint $table) {
+            $table->id('id_tipe');
+            $table->string('nama_tipe', 50);
+            $table->unsignedTinyInteger('kapasitas_tamu');
+            $table->unsignedBigInteger('harga_per_malam');
+            $table->text('fasilitas')->nullable();
             $table->timestamps();
         });
     }
