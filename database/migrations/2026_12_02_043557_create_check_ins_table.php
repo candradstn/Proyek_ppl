@@ -11,8 +11,16 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('check_ins', function (Blueprint $table) {
-            $table->id();
+        Schema::create('check_in', function (Blueprint $table) {
+            $table->id('id_checkin');
+            $table->foreignId('id_reservasi')->unique()->constrained('reservasi', 'id_reservasi');
+            $table->foreignId('id_pegawai')->constrained('users');
+            $table->foreignId('id_metode_pelunasan')->nullable()->constrained('metode_pembayaran', 'id_metode');
+            $table->dateTime('waktu_checkin_aktual');
+            $table->unsignedBigInteger('nominal_pelunasan_kamar')->default(0);
+            $table->string('jenis_dokumen_jaminan', 20)->default('KTP');
+            $table->string('nomor_dokumen_jaminan', 30);
+            $table->enum('status_jaminan', ['Ditahan', 'Dikembalikan'])->default('Ditahan');
             $table->timestamps();
         });
     }

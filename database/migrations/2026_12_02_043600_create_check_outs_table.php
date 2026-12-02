@@ -11,8 +11,19 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('check_outs', function (Blueprint $table) {
-            $table->id();
+        Schema::create('check_out', function (Blueprint $table) {
+            $table->id('id_checkout');
+            $table->foreignId('id_checkin')->unique()->constrained('check_in', 'id_checkin');
+            $table->foreignId('id_folio')->constrained('folio', 'id_folio');
+            $table->foreignId('id_pegawai')->constrained('users');
+            $table->foreignId('id_metode_bayar_akhir')->nullable()->constrained('metode_pembayaran', 'id_metode');
+            $table->dateTime('waktu_checkout_aktual');
+            $table->unsignedBigInteger('total_biaya_kamar');
+            $table->unsignedBigInteger('total_denda_folio')->default(0);
+            $table->unsignedBigInteger('total_keseluruhan');
+            $table->unsignedBigInteger('nominal_bayar_akhir')->default(0);
+            $table->boolean('jaminan_dikembalikan')->default(false);
+            $table->text('catatan_checkout')->nullable();
             $table->timestamps();
         });
     }

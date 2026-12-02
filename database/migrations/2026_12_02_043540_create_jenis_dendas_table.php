@@ -11,8 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('jenis_dendas', function (Blueprint $table) {
-            $table->id();
+        Schema::create('jenis_denda', function (Blueprint $table) {
+            $table->id('id_jenis_denda');
+            $table->string('nama_item', 100);
+            $table->enum('kategori', ['Pelanggaran', 'Kerusakan']);
+            $table->unsignedBigInteger('nominal_denda');
             $table->timestamps();
         });
     }

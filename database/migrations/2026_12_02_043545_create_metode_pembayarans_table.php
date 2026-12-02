@@ -11,8 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('metode_pembayarans', function (Blueprint $table) {
-            $table->id();
+        Schema::create('metode_pembayaran', function (Blueprint $table) {
+            $table->id('id_metode');
+            $table->string('nama_metode', 50);
+            $table->string('nomor_rekening', 50)->nullable();
             $table->timestamps();
         });
     }

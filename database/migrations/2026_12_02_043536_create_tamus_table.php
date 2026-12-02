@@ -11,8 +11,14 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('tamus', function (Blueprint $table) {
-            $table->id();
+        Schema::create('tamu', function (Blueprint $table) {
+            $table->id('id_tamu');
+            $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->string('nik_ktp', 16)->unique();
+            $table->string('nama_lengkap', 100);
+            $table->string('no_hp', 20);
+            $table->string('email', 100)->nullable();
+            $table->text('alamat')->nullable();
             $table->timestamps();
         });
     }
