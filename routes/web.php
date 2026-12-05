@@ -21,12 +21,14 @@ Auth::routes();
 
 // Khusus Resepsionis
 Route::middleware(['auth', 'role:resepsionis'])->group(function () {
-    Route::get('/dashboard', fn () => 'Halaman Dashboard Resepsionis (OK)')->name('dashboard');
+    Route::get('/dashboard', fn () => view('home'))->name('dashboard');
+
 });
 
 // Khusus Housekeeper (dan Resepsionis jika perlu memantau)
 Route::middleware(['auth', 'role:housekeeper,resepsionis'])->group(function () {
     Route::get('/cleaning', fn () => 'Halaman Cleaning Housekeeper (OK)')->name('cleaning.index');
+
 });
 
 // Khusus Tamu yang sudah login
