@@ -44,9 +44,8 @@ class LoginController extends Controller
             }
 
             if ($namaRole === 'housekeeper') {
-                return redirect()->intended('/cleaning')
-                    ->with('success', 'Login berhasil!');
-            }
+    return redirect('/cleaning')->with('success', 'Login berhasil!');
+}
 
             return redirect()->intended('/dashboard')
                 ->with('success', 'Login berhasil!');
