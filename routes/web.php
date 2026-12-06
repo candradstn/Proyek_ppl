@@ -31,7 +31,4 @@ Route::middleware(['auth', 'role:housekeeper,resepsionis'])->group(function () {
 
 });
 
-// Khusus Tamu yang sudah login
-Route::middleware(['auth', 'role:tamu'])->group(function () {
-    Route::get('/booking', fn () => 'Halaman Booking Tamu Online (OK)')->name('booking.index');
-});
+
