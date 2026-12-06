@@ -48,7 +48,7 @@ class CleaningKamarController extends Controller
         $cleaning = CleaningKamar::with('kamar')->findOrFail($id);
 
         if ($cleaning->status_cleaning !== CleaningKamar::STATUS_MENUNGGU) {
-            return redirect()->route('cleaning-kamar.index')
+            return redirect()->route('cleaning.index')
                 ->with('error', 'Tugas pembersihan ini sudah dikerjakan atau telah selesai.');
         }
 
@@ -64,7 +64,7 @@ class CleaningKamarController extends Controller
             ]);
         });
 
-        return redirect()->route('cleaning-kamar.index')
+        return redirect()->route('cleaning.index')
             ->with('success', "Pembersihan kamar {$cleaning->kamar->nomor_kamar} dimulai.");
     }
 
@@ -79,7 +79,7 @@ class CleaningKamarController extends Controller
         $cleaning = CleaningKamar::with('kamar')->findOrFail($id);
 
         if ($cleaning->status_cleaning !== CleaningKamar::STATUS_SEDANG_DIKERJAKAN) {
-            return redirect()->route('cleaning-kamar.index')
+            return redirect()->route('cleaning.index')
                 ->with('error', 'Status pembersihan harus "Sedang Dikerjakan" sebelum diselesaikan.');
         }
 
@@ -96,7 +96,7 @@ class CleaningKamarController extends Controller
             ]);
         });
 
-        return redirect()->route('cleaning-kamar.index')
+        return redirect()->route('cleaning.index')
             ->with('success', "Kamar {$cleaning->kamar->nomor_kamar} selesai dibersihkan dan kini Tersedia.");
     }
 }

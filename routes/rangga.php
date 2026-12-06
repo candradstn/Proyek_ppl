@@ -6,7 +6,7 @@ use App\Http\Controllers\ChannelReservasiController;
 use App\Http\Controllers\CleaningKamarController;
 use App\Http\Controllers\LaporanController;
 
-// 1. Khusus Resepsionis (M5, M6, dan Laporan)
+// Khusus Resepsionis (M5, M6, dan Laporan)
 Route::middleware(['auth', 'role:resepsionis'])->group(function () {
     Route::resource('jenis-denda', JenisDendaController::class)
         ->except(['show'])
@@ -20,16 +20,16 @@ Route::middleware(['auth', 'role:resepsionis'])->group(function () {
         ->name('laporan.index');
 });
 
-// 2. Monitoring Cleaning Kamar (Bisa diakses Housekeeper & Resepsionis)
+// Monitoring Cleaning Kamar (Housekeeper & Resepsionis)
 Route::middleware(['auth', 'role:housekeeper,resepsionis'])->group(function () {
-    Route::get('/cleaning-kamar', [CleaningKamarController::class, 'index'])
-        ->name('cleaning-kamar.index');
+    Route::get('/cleaning', [CleaningKamarController::class, 'index'])
+        ->name('cleaning.index');
 });
 
-// 3. Eksekusi Cleaning Kamar (Khusus Housekeeper)
+// Eksekusi Cleaning Kamar (Khusus Housekeeper)
 Route::middleware(['auth', 'role:housekeeper'])->group(function () {
-    Route::patch('/cleaning-kamar/{id}/mulai', [CleaningKamarController::class, 'mulai'])
-        ->name('cleaning-kamar.mulai');
-    Route::patch('/cleaning-kamar/{id}/selesai', [CleaningKamarController::class, 'selesai'])
-        ->name('cleaning-kamar.selesai');
+    Route::patch('/cleaning/{id}/mulai', [CleaningKamarController::class, 'mulai'])
+        ->name('cleaning.mulai');
+    Route::patch('/cleaning/{id}/selesai', [CleaningKamarController::class, 'selesai'])
+        ->name('cleaning.selesai');
 });
