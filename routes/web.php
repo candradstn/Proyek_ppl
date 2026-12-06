@@ -27,7 +27,7 @@ Route::middleware(['auth', 'role:resepsionis'])->group(function () {
 
 // Khusus Housekeeper (dan Resepsionis jika perlu memantau)
 Route::middleware(['auth', 'role:housekeeper,resepsionis'])->group(function () {
-    Route::get('/cleaning', fn () => 'Halaman Cleaning Housekeeper (OK)')->name('cleaning.index');
+
 
 });
 

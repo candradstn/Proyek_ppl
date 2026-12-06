@@ -5,7 +5,6 @@
 @section('content')
 <div class="container">
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <h3 class="mb-0">Data Tipe Kamar</h3>
         <a href="{{ route('tipe-kamar.create') }}" class="btn btn-primary btn-sm">+ Tambah Tipe Kamar</a>
     </div>
 
