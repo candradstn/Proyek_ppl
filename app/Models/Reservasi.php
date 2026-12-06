@@ -55,4 +55,9 @@ class Reservasi extends Model
     {
         return $this->hasOne(CheckIn::class, 'id_reservasi', 'id_reservasi');
     }
+
+    public function detailReservasi()
+    {
+        return $this->hasMany(DetailReservasi::class, 'id_reservasi', 'id_reservasi');
+    }
 }
