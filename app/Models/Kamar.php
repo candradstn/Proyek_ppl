@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Kamar extends Model
 {
-    const STATUS_TERSEDIA          = 'Tersedia';
+    const STATUS_TERSEDIA    = 'Tersedia';
     const STATUS_DIPESAN           = 'Dipesan';
     const STATUS_TERISI            = 'Terisi';
     const STATUS_KOTOR             = 'Kotor';

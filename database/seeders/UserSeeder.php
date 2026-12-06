@@ -25,11 +25,11 @@ class UserSeeder extends Seeder
                 'password' => Hash::make('password'),
             ]
         );
-        UserRole::firstOrCreate([
+        UserRole::where('user_id', $resepsionis->id)->delete();
+        UserRole::create([
             'user_id' => $resepsionis->id,
             'role_id' => $roleResepsionis->id,
         ]);
-
         // 2. Akun Housekeeper
         $housekeeper = User::firstOrCreate(
             ['email' => 'housekeeper@hotel.test'],
@@ -38,6 +38,7 @@ class UserSeeder extends Seeder
                 'password' => Hash::make('password'),
             ]
         );
+        UserRole::where('user_id', $housekeeper->id)->delete();
         UserRole::firstOrCreate([
             'user_id' => $housekeeper->id,
             'role_id' => $roleHousekeeper->id,
