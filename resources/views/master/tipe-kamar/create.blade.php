@@ -3,7 +3,7 @@
 @section('title', 'Tambah Tipe Kamar')
 
 @section('content')
-<div class="container">
+<div class="container-fluid">
     <h3 class="mb-3">Tambah Tipe Kamar</h3>
     <div class="card">
         <div class="card-body">

@@ -3,18 +3,10 @@
 @section('title', 'Data Tipe Kamar')
 
 @section('content')
-<div class="container">
+<div class="container-fluid">
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <h3 class="mb-0">Data Tipe Kamar</h3>
         <a href="{{ route('tipe-kamar.create') }}" class="btn btn-primary btn-sm">+ Tambah Tipe Kamar</a>
     </div>
-
-    @if (session('success'))
-        <div class="alert alert-success">{{ session('success') }}</div>
-    @endif
-    @if (session('error'))
-        <div class="alert alert-danger">{{ session('error') }}</div>
-    @endif
 
     <form method="GET" action="{{ route('tipe-kamar.index') }}" class="row g-2 mb-3">
         <div class="col-md-5">
@@ -30,7 +22,7 @@
     </form>
 
     <div class="card">
-        <div class="card-body p-0">
+        <div class="table-responsive">
             <table class="table table-striped mb-0">
                 <thead>
                     <tr>
