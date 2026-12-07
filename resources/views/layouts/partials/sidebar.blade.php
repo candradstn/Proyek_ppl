@@ -52,6 +52,14 @@
                         <p>Metode Pembayaran</p>
                     </a>
                 </li>
+
+                <li class="nav-item">
+                    <a href="{{ route('folio.index') }}"
+                    class="nav-link {{ request()->is('folios*') ? 'active' : '' }}">
+                        <i class="nav-icon bi bi-receipt"></i>
+                        <p>Folio dan Check-Out</p>
+                    </a>
+                </li>
                 @endif
                 @if ($role === 'housekeeper')
                     <li class="nav-header">HOUSEKEEPING</li>

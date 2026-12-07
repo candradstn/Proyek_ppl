@@ -23,6 +23,7 @@ class ReservasiController extends Controller
      */
     public function bookingIndex()
     {
+
         $user = Auth::user();
         $tamu = Tamu::where('user_id', $user->id)->first();
 
@@ -43,7 +44,10 @@ class ReservasiController extends Controller
                 ->get();
         }
 
-        return view('reservasi.booking', compact('user', 'tamu', 'kamars', 'metodes', 'riwayat'));
+        return view(
+            'reservasi.booking',
+            compact('user', 'tamu', 'kamars', 'metodes', 'riwayat')
+        );
     }
 
     /**

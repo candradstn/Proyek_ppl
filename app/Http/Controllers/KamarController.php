@@ -61,7 +61,11 @@ class KamarController extends Controller
      */
     public function show(string $id)
     {
+        $kamar = Kamar::with('tipeKamar')
+        ->where('status_kamar', 'Tersedia')
+        ->findOrFail($id);
 
+    return view('katalog.detail', compact('kamar'));
     }
 
     /**

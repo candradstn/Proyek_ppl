@@ -6,12 +6,13 @@ use App\Http\Controllers\KamarController;
 use App\Http\Controllers\MetodePembayaranController;
 use App\Http\Controllers\FolioController;
 use App\Http\Controllers\CheckOutController;
+use App\Http\Controllers\ReservasiController;
+use App\Http\Controllers\KatalogController;
 
-
+Route::get('/', [KatalogController::class, 'index'])->name('katalog');
 
 // Khusus Resepsionis
 Route::middleware(['auth', 'role:resepsionis'])->group(function () {
-    Route::get('/dashboard', fn () => view('home'))->name('dashboard');
     Route::resource('kamar', KamarController::class)
     ->except(['show'])
     ->parameters(['kamar' => 'id']);
@@ -30,12 +31,10 @@ Route::post('/folios/{id}/checkout', [CheckOutController::class, 'store'])
 
 });
 
+Route::get('/kamar/{id}/detail', [KamarController::class, 'show'])
+    ->name('kamar.detail');
+
 Route::middleware(['auth', 'role:housekeeper,resepsionis'])->group(function () {
-    Route::get('/cleaning/inspection', function () {
-        return view('cleaning.inspection', [
-            'kamarMenungguInspeksi' => [],
-        ]);
-    })->name('cleaning.inspection');
 
     // Hanya untuk melihat layout form; belum menyimpan laporan
     Route::get('/cleaning/report-preview', function () {
@@ -57,4 +56,12 @@ Route::post('/folios/{id}/details', [FolioController::class, 'storeDetail'])
     ->name('folio.details.store');
 
 
+});
+
+Route::middleware(['auth', 'role:tamu'])->group(function () {
+    Route::get('/booking', [ReservasiController::class, 'bookingIndex'])
+        ->name('booking.index');
+
+    Route::post('/booking', [ReservasiController::class, 'storeOnline'])
+        ->name('booking.store');
 });
