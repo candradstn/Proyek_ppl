@@ -16,7 +16,7 @@
         <div class="col-12 col-sm-6 col-xl-3">
             <div class="small-box text-bg-primary">
                 <div class="inner">
-                    <h3>—</h3>
+                    <h3>{{ $reservasiAktif }}</h3>
                     <p>Reservasi Aktif</p>
                 </div>
                 <i class="small-box-icon bi bi-calendar-check"></i>
@@ -26,7 +26,7 @@
         <div class="col-12 col-sm-6 col-xl-3">
             <div class="small-box text-bg-success">
                 <div class="inner">
-                    <h3>—</h3>
+                    <h3>{{ $checkOutHariIni }}</h3>
                     <p>Check-Out Hari Ini</p>
                 </div>
                 <i class="small-box-icon bi bi-box-arrow-right"></i>
@@ -36,7 +36,7 @@
         <div class="col-12 col-sm-6 col-xl-3">
             <div class="small-box text-bg-warning">
                 <div class="inner">
-                    <h3>—</h3>
+                    <h3>{{ $folioAktif }}</h3>
                     <p>Folio Aktif</p>
                 </div>
                 <i class="small-box-icon bi bi-receipt"></i>
@@ -46,7 +46,7 @@
         <div class="col-12 col-sm-6 col-xl-3">
             <div class="small-box text-bg-info">
                 <div class="inner">
-                    <h3>—</h3>
+                    <h3>{{ $kamarPerluDibersihkan }}</h3>
                     <p>Kamar Perlu Dibersihkan</p>
                 </div>
                 <i class="small-box-icon bi bi-stars"></i>
@@ -64,9 +64,9 @@
                     <p class="text-body-secondary">
                         Lihat folio tamu dan catatan pelanggaran untuk proses pelayanan.
                     </p>
-                    <p class="text-body-secondary mb-0">
-                        Menu Folio sedang disiapkan.
-                    </p>
+                    <a href="{{ route('folio.index') }}" class="btn btn-outline-primary">
+                        <i class="bi bi-receipt me-1"></i> Buka Folio
+                    </a>
                 </div>
             </div>
         </div>
