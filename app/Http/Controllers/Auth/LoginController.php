@@ -16,22 +16,20 @@ class LoginController extends Controller
 
     public function __construct()
     {
-        $this->middleware('guest')->except('logout');
-        $this->middleware('auth')->only('logout');
+        $this->middleware('guest')->except('logout');$this->middleware('auth')->only('logout');
     }
 
     public function login(Request $request)
     {
-        $cred = $request->validate([
+        $cred =$request->validate([
             'email'    => 'required|email',
             'password' => 'required',
         ]);
 
-        if (Auth::attempt($cred)) {
-            $request->session()->regenerate();
+        if (Auth::attempt($cred)) {$request->session()->regenerate();
 
             $userRole = UserRole::with('role')->where('user_id', Auth::id())->first();
-            $namaRole = $userRole?->role?->nama_role;
+            $namaRole =$userRole?->role?->nama_role;
 
             session([
                 'user_role_id' => $userRole?->role_id,
@@ -39,13 +37,13 @@ class LoginController extends Controller
             ]);
 
             if ($namaRole === 'tamu') {
-                return redirect()->intended('/booking')
+                return redirect()->intended(route('katalog'))
                     ->with('success', 'Login berhasil! Selamat datang.');
             }
 
             if ($namaRole === 'housekeeper') {
-    return redirect('/cleaning')->with('success', 'Login berhasil!');
-}
+                return redirect('/cleaning')->with('success', 'Login berhasil!');
+            }
 
             return redirect()->intended('/dashboard')
                 ->with('success', 'Login berhasil!');
@@ -59,8 +57,7 @@ class LoginController extends Controller
     public function logout(Request $request)
     {
         Auth::logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+        $request->session()->invalidate();$request->session()->regenerateToken();
 
         return redirect('/login')->with('success', 'Anda telah keluar.');
     }

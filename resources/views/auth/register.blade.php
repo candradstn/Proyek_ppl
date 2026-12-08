@@ -1,105 +1,82 @@
 @extends('layouts.guest')
 
-@section('title', 'Daftar')
+@section('title', 'Daftar Akun')
 
 @section('content')
-    <div class="card card-outline card-primary">
+<div class="register-box">
+    <div class="card card-outline card-primary shadow-sm">
         <div class="card-header text-center">
-            <h1 class="mb-0"><b>Hotel</b> California</h1>
+            <a href="{{ route('katalog') }}" class="h2 text-decoration-none text-dark">
+                <b>Reservasi</b> Hotel
+            </a>
         </div>
 
-        <div class="card-body">
-            <p class="login-box-msg">Buat akun tamu</p>
-
-            @if ($errors->any())
-                <div class="alert alert-danger">
-                    <ul class="mb-0">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
+        <div class="card-body register-card-body">
+            <p class="register-box-msg">Daftar akun tamu baru</p>
 
             <form method="POST" action="{{ route('register') }}">
                 @csrf
 
                 <div class="input-group mb-3">
-                    <input
-                        id="name"
-                        type="text"
-                        name="name"
-                        value="{{ old('name') }}"
-                        class="form-control"
-                        placeholder="Nama lengkap"
-                        autocomplete="name"
-                        required
-                        autofocus
-                    >
+                    <input type="text" name="name"
+                           class="form-control @error('name') is-invalid @enderror"
+                           placeholder="Nama lengkap" value="{{ old('name') }}" required autofocus>
                     <div class="input-group-text">
-                        <i class="bi bi-person"></i>
+                        <span class="bi bi-person"></span>
                     </div>
+                    @error('name')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
                 </div>
 
                 <div class="input-group mb-3">
-                    <input
-                        id="email"
-                        type="email"
-                        name="email"
-                        value="{{ old('email') }}"
-                        class="form-control"
-                        placeholder="Email"
-                        autocomplete="email"
-                        required
-                    >
+                    <input type="email" name="email"
+                           class="form-control @error('email') is-invalid @enderror"
+                           placeholder="Email" value="{{ old('email') }}" required>
                     <div class="input-group-text">
-                        <i class="bi bi-envelope"></i>
+                        <span class="bi bi-envelope"></span>
                     </div>
+                    @error('email')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
                 </div>
 
                 <div class="input-group mb-3">
-                    <input
-                        id="password"
-                        type="password"
-                        name="password"
-                        class="form-control"
-                        placeholder="Password (minimal 8 karakter)"
-                        autocomplete="new-password"
-                        minlength="8"
-                        required
-                    >
+                    <input type="password" name="password"
+                           class="form-control @error('password') is-invalid @enderror"
+                           placeholder="Password (minimal 8 karakter)" required>
                     <div class="input-group-text">
-                        <i class="bi bi-lock"></i>
+                        <span class="bi bi-lock-fill"></span>
                     </div>
+                    @error('password')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
                 </div>
 
                 <div class="input-group mb-3">
-                    <input
-                        id="password-confirm"
-                        type="password"
-                        name="password_confirmation"
-                        class="form-control"
-                        placeholder="Ulangi password"
-                        autocomplete="new-password"
-                        minlength="8"
-                        required
-                    >
+                    <input type="password" name="password_confirmation"
+                           class="form-control"
+                           placeholder="Ulangi password" required>
                     <div class="input-group-text">
-                        <i class="bi bi-lock-fill"></i>
+                        <span class="bi bi-lock-fill"></span>
                     </div>
                 </div>
 
-                <div class="d-grid">
-                    <button type="submit" class="btn btn-primary">
-                        Daftar
-                    </button>
+                <div class="d-grid mb-3">
+                    <button type="submit" class="btn btn-primary">Daftar</button>
                 </div>
             </form>
 
-            <p class="mt-3 mb-0 text-center">
-                Sudah punya akun?
-                <a href="{{ route('login') }}">Masuk</a>
+            <p class="mb-0 small">
+                Sudah punya akun? <a href="{{ route('login') }}" class="fw-semibold">Masuk di sini</a>
             </p>
         </div>
+
+        <div class="card-footer bg-white text-center py-2">
+            <a href="{{ route('katalog') }}" class="text-secondary text-decoration-none small">
+                <i class="bi bi-arrow-left"></i> Kembali ke Beranda
+            </a>
+        </div>
     </div>
+</div>
 @endsection

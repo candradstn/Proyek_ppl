@@ -19,11 +19,10 @@ use Illuminate\Support\Str;
 class ReservasiController extends Controller
 {
     /**
-     * Halaman Booking Online untuk role 'tamu'
+     * Halaman Form Booking Online mandiri untuk role 'tamu'
      */
-    public function bookingIndex()
+    public function bookingIndex(Request $request)
     {
-
         $user = Auth::user();
         $tamu = Tamu::where('user_id', $user->id)->first();
 
@@ -36,17 +35,11 @@ class ReservasiController extends Controller
             ->orderBy('nama_metode')
             ->get();
 
-        $riwayat = collect();
-        if ($tamu) {
-            $riwayat = Reservasi::with(['channel', 'detailReservasi.kamar.tipeKamar'])
-                ->where('id_tamu', $tamu->id_tamu)
-                ->orderByDesc('id_reservasi')
-                ->get();
-        }
+        $selectedKamarId = $request->query('kamar');
 
         return view(
             'reservasi.booking',
-            compact('user', 'tamu', 'kamars', 'metodes', 'riwayat')
+            compact('user', 'tamu', 'kamars', 'metodes', 'selectedKamarId')
         );
     }
 
@@ -65,7 +58,6 @@ class ReservasiController extends Controller
 
         try {
             $reservasi = DB::transaction(function () use ($request, $channel, $user, $malam) {
-                // Pastikan data profil tamu terhubung ke user yang login
                 $tamu = Tamu::where('user_id', $user->id)->first()
                     ?? Tamu::where('nik_ktp', $request->nik_ktp)->first();
 
@@ -150,15 +142,48 @@ class ReservasiController extends Controller
                     ]);
                 }
 
-                // Kamar tetap 'Tersedia' sampai DP diverifikasi oleh Resepsionis
                 return $reservasi;
             });
 
-            return redirect()->route('booking.index')
-                ->with('success', "Reservasi online berhasil dibuat dengan kode {$reservasi->kode_booking}. Menunggu verifikasi DP oleh Resepsionis.");
+            return redirect()->route('booking.sukses', $reservasi->kode_booking);
         } catch (\RuntimeException $e) {
             return back()->withInput()->with('error', $e->getMessage());
         }
+    }
+
+    /**
+     * Kartu Bukti Pengiriman Reservasi Berhasil
+     */
+    public function bookingSukses(string $kodeBooking)
+    {
+        $user = Auth::user();
+        $tamu = Tamu::where('user_id', $user->id)->firstOrFail();
+
+        $reservasi = Reservasi::with(['tamu', 'channel', 'metodeBayarAwal', 'detailReservasi.kamar.tipeKamar'])
+            ->where('kode_booking', $kodeBooking)
+            ->where('id_tamu', $tamu->id_tamu)
+            ->firstOrFail();
+
+        return view('reservasi.sukses', compact('reservasi'));
+    }
+
+    /**
+     * Halaman Khusus Riwayat Reservasi untuk role 'tamu'
+     */
+    public function riwayatSaya()
+    {
+        $user = Auth::user();
+        $tamu = Tamu::where('user_id', $user->id)->first();
+
+        $riwayat = collect();
+        if ($tamu) {
+            $riwayat = Reservasi::with(['channel', 'metodeBayarAwal', 'detailReservasi.kamar.tipeKamar'])
+                ->where('id_tamu', $tamu->id_tamu)
+                ->orderByDesc('id_reservasi')
+                ->get();
+        }
+
+        return view('reservasi.riwayat', compact('user', 'tamu', 'riwayat'));
     }
 
     /**
@@ -285,7 +310,6 @@ class ReservasiController extends Controller
                 }
 
                 if ($request->keputusan === 'setujui') {
-                    // Cek ulang ketersediaan seluruh kamar sebelum mengunci status 'Dipesan'
                     foreach ($reservasi->detailReservasi as $detail) {
                         $kamar = Kamar::lockForUpdate()->findOrFail($detail->id_kamar);
                         if ($kamar->status_kamar !== 'Tersedia') {

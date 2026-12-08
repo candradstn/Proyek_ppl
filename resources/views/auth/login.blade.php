@@ -3,86 +3,80 @@
 @section('title', 'Masuk')
 
 @section('content')
-    <div class="card card-outline card-primary">
+<div class="login-box">
+    <div class="card card-outline card-primary shadow-sm">
         <div class="card-header text-center">
-            <h1 class="mb-0"><b>Reservasi</b> Hotel</h1>
+            <a href="{{ route('katalog') }}" class="h2 text-decoration-none text-dark">
+                <b>Reservasi</b> Hotel
+            </a>
         </div>
 
         <div class="card-body login-card-body">
             <p class="login-box-msg">Masuk ke akun Anda</p>
 
-            @if ($errors->any())
-                <div class="alert alert-danger">
-                    {{ $errors->first() }}
-                </div>
+            @if (session('success'))
+                <div class="alert alert-success py-2 small">{{ session('success') }}</div>
             @endif
 
             <form method="POST" action="{{ route('login') }}">
                 @csrf
 
-                <label class="visually-hidden" for="email">Email</label>
                 <div class="input-group mb-3">
-                    <input
-                        id="email"
-                        type="email"
-                        name="email"
-                        value="{{ old('email') }}"
-                        class="form-control"
-                        placeholder="Email"
-                        required
-                        autofocus
-                    >
+                    <input type="email" name="email"
+                           class="form-control @error('email') is-invalid @enderror"
+                           placeholder="Email" value="{{ old('email') }}" required autofocus>
                     <div class="input-group-text">
-                        <i class="bi bi-envelope"></i>
+                        <span class="bi bi-envelope"></span>
                     </div>
+                    @error('email')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
                 </div>
 
-                <label class="visually-hidden" for="password">Password</label>
                 <div class="input-group mb-3">
-                    <input
-                        id="password"
-                        type="password"
-                        name="password"
-                        class="form-control"
-                        placeholder="Password"
-                        required
-                    >
+                    <input type="password" name="password"
+                           class="form-control @error('password') is-invalid @enderror"
+                           placeholder="Password" required>
                     <div class="input-group-text">
-                        <i class="bi bi-lock"></i>
+                        <span class="bi bi-lock-fill"></span>
                     </div>
+                    @error('password')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
                 </div>
 
-                <div class="row">
-                    <div class="col-8">
+                <div class="row align-items-center mb-3">
+                    <div class="col-7">
                         <div class="form-check">
-                            <input
-                                id="remember"
-                                type="checkbox"
-                                name="remember"
-                                class="form-check-input"
-                                value="1"
-                            >
-                            <label for="remember" class="form-check-label">
-                                Ingat saya
-                            </label>
+                            <input class="form-check-input" type="checkbox" name="remember" id="remember"
+                                   {{ old('remember') ? 'checked' : '' }}>
+                            <label class="form-check-label" for="remember">Ingat saya</label>
                         </div>
                     </div>
-
-                    <div class="col-4">
-                        <div class="d-grid">
-                            <button type="submit" class="btn btn-primary">
-                                Masuk
-                            </button>
-                        </div>
+                    <div class="col-5">
+                        <button type="submit" class="btn btn-primary w-100">Masuk</button>
                     </div>
                 </div>
             </form>
 
             @if (Route::has('password.request'))
-                <p class="mt-3 mb-0">
+                <p class="mb-1 small">
                     <a href="{{ route('password.request') }}">Lupa password?</a>
                 </p>
             @endif
+
+            @if (Route::has('register'))
+                <p class="mb-0 small">
+                    Belum punya akun? <a href="{{ route('register') }}" class="fw-semibold">Daftar sekarang</a>
+                </p>
+            @endif
+        </div>
+
+        <div class="card-footer bg-white text-center py-2">
+            <a href="{{ route('katalog') }}" class="text-secondary text-decoration-none small">
+                <i class="bi bi-arrow-left"></i> Kembali ke Beranda
+            </a>
         </div>
     </div>
+</div>
 @endsection

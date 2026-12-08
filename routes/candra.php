@@ -20,6 +20,8 @@ Route::middleware(['auth', 'role:resepsionis'])->group(function () {
 Route::middleware(['auth', 'role:tamu'])->group(function () {
     Route::get('/booking', [ReservasiController::class, 'bookingIndex'])->name('booking.index');
     Route::post('/booking', [ReservasiController::class, 'storeOnline'])->name('booking.store');
+    Route::get('/booking/sukses/{kodeBooking}', [ReservasiController::class, 'bookingSukses'])->name('booking.sukses');
+    Route::get('/reservasi-saya', [ReservasiController::class, 'riwayatSaya'])->name('reservasi.saya');
 });
 
 Route::middleware(['auth', 'role:resepsionis'])->group(function () {
