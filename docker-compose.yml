@@ -1,0 +1,36 @@
+services:
+    app:
+        build: .
+        container_name: Hotel-App
+        volumes:
+            - ./:/var/www/html
+            - vendor_data:/var/www/html/vendor
+        depends_on:
+            - db
+
+    web:
+        image: nginx:1.27-alpine
+        container_name: Hotel-web
+        ports:
+            - "8080:80"
+        volumes:
+            - ./:/var/www/html
+            - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf
+        depends_on:
+            - app
+
+    db:
+        image: postgres:16
+        container_name: Hotel_db
+        environment:
+            POSTGRES_DB: db_database
+            POSTGRES_USER: postgres
+            POSTGRES_PASSWORD: Post123
+        ports:
+            - "5433:5432"
+        volumes:
+            - db_data:/var/lib/postgresql/data
+
+volumes:
+    db_data:
+    vendor_data:
