@@ -6,6 +6,7 @@
 @php
     $defaultKamarIds = $selectedKamarId ? [(int) $selectedKamarId] : [];
     $checkedKamarIds = array_map('intval', old('kamar_ids', $defaultKamarIds));
+    $kamarPerTipe = $kamars->groupBy(fn ($k) => $k->tipeKamar->nama_tipe ?? 'Lainnya');
 @endphp
 
 <div class="row justify-content-center">
@@ -13,7 +14,7 @@
         <div class="d-flex justify-content-between align-items-center mb-3">
             <div>
                 <h1 class="h4 mb-1">Formulir Pemesanan Kamar</h1>
-                <p class="text-muted small mb-0">Lengkapi data pemesan, periksa kamar pilihan, dan unggah bukti pembayaran DP 30%.</p>
+                <p class="text-body-secondary small mb-0">Lengkapi data pemesan, periksa ketersediaan kamar pada tanggal menginap, dan unggah bukti DP 30%.</p>
             </div>
             <a href="{{ route('katalog') }}" class="btn btn-outline-secondary btn-sm">
                 <i class="bi bi-arrow-left"></i> Kembali ke Katalog
@@ -21,7 +22,7 @@
         </div>
 
         <div class="card shadow-sm">
-            <div class="card-header bg-white">
+            <div class="card-header bg-body">
                 <strong>Form Pemesanan Online (DP 30%)</strong>
             </div>
             <div class="card-body">
@@ -103,31 +104,52 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Pilih Kamar Tersedia (Bisa Lebih dari 1 atau Ganti Pilihan)</label>
-                        @error('kamar_ids') <div class="text-danger small mb-1">{{ $message }}</div> @enderror
-                        <div class="row">
-                            @forelse ($kamars as $k)
-                                <div class="col-md-4 mb-2">
-                                    <div class="form-check border rounded p-2 h-100">
-                                        <input class="form-check-input ms-1" type="checkbox" name="kamar_ids[]"
-                                               value="{{ $k->id_kamar }}" id="kamar_{{ $k->id_kamar }}"
-                                               data-harga="{{ $k->tipeKamar->harga_per_malam ?? 0 }}"
-                                               {{ in_array((int) $k->id_kamar, $checkedKamarIds, true) ? 'checked' : '' }}>
-                                        <label class="form-check-label ms-2" for="kamar_{{ $k->id_kamar }}">
-                                            <strong>Kamar {{ $k->nomor_kamar }}</strong> ({{ $k->tipeKamar->nama_tipe ?? '-' }})<br>
-                                            <span class="text-muted small">{{ numberToRupiah($k->tipeKamar->harga_per_malam ?? 0) }} / malam</span>
-                                        </label>
-                                    </div>
-                                </div>
-                            @empty
-                                <div class="col-12">
-                                    <div class="alert alert-warning mb-0">Tidak ada kamar yang berstatus Tersedia saat ini.</div>
-                                </div>
-                            @endforelse
+                        <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-1">
+                            <label class="form-label mb-0">Pilih Kamar (Bisa Lebih dari 1 atau Ganti Pilihan)</label>
+                            <span id="statusCekTanggal" class="small text-body-secondary">Mengecek ketersediaan kamar...</span>
                         </div>
+                        @error('kamar_ids') <div class="text-danger small mb-2">{{ $message }}</div> @enderror
+
+                        @forelse ($kamarPerTipe as $namaTipe => $daftarKamar)
+                            @php
+                                $hargaTipe = $daftarKamar->first()->tipeKamar->harga_per_malam ?? 0;
+                            @endphp
+                            <div class="border rounded p-3 mb-3 bg-body-tertiary">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <strong class="text-body">{{ $namaTipe }}</strong>
+                                    <span class="badge bg-primary-subtle text-primary-emphasis">
+                                        {{ numberToRupiah($hargaTipe) }} / malam
+                                    </span>
+                                </div>
+
+                                <div class="row g-2">
+                                    @foreach ($daftarKamar as $k)
+                                        <div class="col-md-4">
+                                            <div class="form-check border rounded p-2 h-100 bg-body" data-kamar-card="{{ $k->id_kamar }}">
+                                                <input class="form-check-input ms-1" type="checkbox" name="kamar_ids[]"
+                                                       value="{{ $k->id_kamar }}" id="kamar_{{ $k->id_kamar }}"
+                                                       data-harga="{{ $k->tipeKamar->harga_per_malam ?? 0 }}"
+                                                       {{ in_array((int) $k->id_kamar, $checkedKamarIds, true) ? 'checked' : '' }}>
+                                                <label class="form-check-label ms-2 w-100 pe-2" for="kamar_{{ $k->id_kamar }}">
+                                                    <div class="d-flex justify-content-between align-items-center">
+                                                        <strong>Kamar {{ $k->nomor_kamar }}</strong>
+                                                        <span class="badge bg-success-subtle text-success-emphasis kamar-status-badge"
+                                                              data-badge="{{ $k->id_kamar }}">Tersedia</span>
+                                                    </div>
+                                                    <div class="text-body-secondary small">Lantai {{ $k->lantai }}</div>
+                                                    <div class="text-danger small mt-1" data-alasan="{{ $k->id_kamar }}"></div>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @empty
+                            <div class="alert alert-warning mb-0">Data kamar belum tersedia.</div>
+                        @endforelse
                     </div>
 
-                    <div class="card bg-light border mb-3">
+                    <div class="card bg-body-tertiary border mb-3">
                         <div class="card-body py-2">
                             <div class="d-flex justify-content-between small">
                                 <span>Lama Menginap:</span>
@@ -141,7 +163,7 @@
                                 <span>Wajib Bayar DP (30%):</span>
                                 <strong id="calcDp">Rp 0</strong>
                             </div>
-                            <div class="d-flex justify-content-between small text-muted">
+                            <div class="d-flex justify-content-between small text-body-secondary">
                                 <span>Sisa Pelunasan saat Check-In (70%):</span>
                                 <span id="calcSisa">Rp 0</span>
                             </div>
@@ -154,10 +176,10 @@
                                 <img src="{{ asset('images/qris-hotel.png') }}" alt="Kode QRIS Hotel"
                                      class="img-thumbnail" style="max-width: 180px;"
                                      onerror="this.style.display='none'; document.getElementById('qrisFallback').classList.remove('d-none');">
-                                <div id="qrisFallback" class="d-none border rounded p-3 bg-white text-dark small">
+                                <div id="qrisFallback" class="d-none border rounded p-3 bg-body text-body small">
                                     <strong>QRIS HOTEL</strong><br>
                                     NMID: ID1026000123456<br>
-                                    <span class="text-muted">(Taruh gambar QRIS di <code>public/images/qris-hotel.png</code>)</span>
+                                    <span class="text-body-secondary">(Taruh gambar QRIS di <code>public/images/qris-hotel.png</code>)</span>
                                 </div>
                             </div>
                             <div class="col-md-8">

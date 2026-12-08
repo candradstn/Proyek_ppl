@@ -62,6 +62,5 @@ Route::middleware(['auth', 'role:tamu'])->group(function () {
     Route::get('/booking', [ReservasiController::class, 'bookingIndex'])
         ->name('booking.index');
 
-    Route::post('/booking', [ReservasiController::class, 'storeOnline'])
-        ->name('booking.store');
+    // Route::post('/booking', [ReservasiController::class, 'storeOnline']) ->name('booking.store');
 });
