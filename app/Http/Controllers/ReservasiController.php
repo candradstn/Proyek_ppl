@@ -2,8 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreReservasiOnlineRequest;
-use App\Http\Requests\StoreReservasiWalkInRequest;
 use App\Models\ChannelReservasi;
 use App\Models\DetailReservasi;
 use App\Models\Kamar;
@@ -14,259 +12,272 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class ReservasiController extends Controller
 {
     /**
-     * Halaman Booking Online untuk role 'tamu'
+     * Halaman Booking Online untuk Tamu
      */
     public function bookingIndex()
     {
 
         $user = Auth::user();
-        $tamu = Tamu::where('user_id', $user->id)->first();
-
-        $kamars = Kamar::with('tipeKamar')
-            ->where('status_kamar', 'Tersedia')
-            ->orderBy('nomor_kamar')
-            ->get();
+        $tamu = $this->findTamuForUser($user);
 
         $metodes = MetodePembayaran::where('nama_metode', 'NOT ILIKE', '%tunai%')
             ->orderBy('nama_metode')
             ->get();
 
-        $riwayat = collect();
-        if ($tamu) {
-            $riwayat = Reservasi::with(['channel', 'detailReservasi.kamar.tipeKamar'])
+        $kamars = Kamar::with('tipeKamar')
+            ->orderBy('nomor_kamar')
+            ->get()
+            ->sortBy(fn ($k) => $k->tipeKamar->harga_per_malam ?? 0)
+            ->values();
+
+        $riwayat = $tamu
+            ? Reservasi::with(['detailReservasi.kamar.tipeKamar', 'channel'])
                 ->where('id_tamu', $tamu->id_tamu)
                 ->orderByDesc('id_reservasi')
-                ->get();
-        }
+                ->get()
+            : collect();
 
-        return view(
-            'reservasi.booking',
-            compact('user', 'tamu', 'kamars', 'metodes', 'riwayat')
-        );
+        return view('reservasi.booking', compact('user', 'tamu', 'metodes', 'kamars', 'riwayat'));
     }
 
     /**
-     * Simpan Reservasi Online (DP 30%, status Pending, kamar tetap Tersedia)
+     * Simpan Booking Online (DP 30% -> Status Pending)
      */
-    public function storeOnline(StoreReservasiOnlineRequest $request)
+    public function bookingStore(Request $request)
     {
-        $channel = ChannelReservasi::where('nama_channel', 'Online Website')->first();
-        if (!$channel) {
-            return back()->withInput()->with('error', 'Channel reservasi "Online Website" belum tersedia di master.');
-        }
+        $request->validate([
+            'nik_ktp'              => 'required|digits:16',
+            'nama_lengkap'         => 'required|string|max:100',
+            'no_hp'                => 'required|string|max:20',
+            'alamat'               => 'nullable|string|max:255',
+            'id_metode_bayar_awal' => 'required|integer|exists:metode_pembayaran,id_metode',
+            'tgl_checkin_rencana'  => 'required|date|after_or_equal:today',
+            'tgl_checkout_rencana' => 'required|date|after:tgl_checkin_rencana',
+            'kamar_ids'            => 'required|array|min:1',
+            'kamar_ids.*'          => 'integer|exists:kamar,id_kamar',
+            'bukti_bayar'          => 'required|file|mimes:jpg,jpeg,png,pdf|max:2048',
+        ]);
 
-        $user = Auth::user();
-        $malam = max(1, Carbon::parse($request->tgl_checkin_rencana)->diffInDays(Carbon::parse($request->tgl_checkout_rencana)));
+        $pathBukti = null;
 
         try {
-            $reservasi = DB::transaction(function () use ($request, $channel, $user, $malam) {
-                // Pastikan data profil tamu terhubung ke user yang login
-                $tamu = Tamu::where('user_id', $user->id)->first()
-                    ?? Tamu::where('nik_ktp', $request->nik_ktp)->first();
-
-                if ($tamu) {
-                    $tamu->update([
-                        'user_id'      => $user->id,
-                        'nik_ktp'      => $request->nik_ktp,
-                        'nama_lengkap' => $request->nama_lengkap,
-                        'no_hp'        => $request->no_hp,
-                        'email'        => $tamu->email ?? $user->email,
-                        'alamat'       => $request->alamat,
-                    ]);
-                } else {
-                    $tamu = Tamu::create([
-                        'user_id'      => $user->id,
-                        'nik_ktp'      => $request->nik_ktp,
-                        'nama_lengkap' => $request->nama_lengkap,
-                        'no_hp'        => $request->no_hp,
-                        'email'        => $user->email,
-                        'alamat'       => $request->alamat,
-                    ]);
-                }
+            $kodeBooking = DB::transaction(function () use ($request, &$pathBukti) {
+                $tidakTersedia = $this->getKamarTidakTersedia(
+                    $request->tgl_checkin_rencana,
+                    $request->tgl_checkout_rencana
+                );
 
                 $kamars = Kamar::with('tipeKamar')
                     ->whereIn('id_kamar', $request->kamar_ids)
                     ->lockForUpdate()
                     ->get();
 
-                if ($kamars->count() !== count($request->kamar_ids)) {
-                    throw new \RuntimeException('Salah satu kamar yang dipilih tidak ditemukan.');
+                if ($kamars->count() !== count(array_unique($request->kamar_ids))) {
+                    throw new \RuntimeException('Salah satu kamar yang dipilih tidak valid.');
                 }
 
                 foreach ($kamars as $kamar) {
-                    if ($kamar->status_kamar !== 'Tersedia') {
-                        throw new \RuntimeException("Kamar {$kamar->nomor_kamar} sudah tidak tersedia.");
+                    if (isset($tidakTersedia[$kamar->id_kamar])) {
+                        throw new \RuntimeException("Kamar {$kamar->nomor_kamar} tidak tersedia ({$tidakTersedia[$kamar->id_kamar]}).");
                     }
                 }
 
-                $totalHargaKamar = 0;
-                $itemsDetail = [];
-                foreach ($kamars as $kamar) {
-                    $hargaMalam = (int) ($kamar->tipeKamar->harga_per_malam ?? 0);
-                    $subtotal = $hargaMalam * $malam;
-                    $totalHargaKamar += $subtotal;
+                $user = Auth::user();
+                $tamu = Tamu::where('nik_ktp', $request->nik_ktp)->first();
 
-                    $itemsDetail[] = [
-                        'id_kamar'         => $kamar->id_kamar,
-                        'harga_saat_pesan' => $hargaMalam,
-                        'subtotal'         => $subtotal,
-                    ];
+                $tamuData = [
+                    'nik_ktp'      => $request->nik_ktp,
+                    'nama_lengkap' => $request->nama_lengkap,
+                    'no_hp'        => $request->no_hp,
+                    'alamat'       => $request->alamat,
+                ];
+                if (Schema::hasColumn('tamu', 'id_user')) {
+                    $tamuData['id_user'] = $user->id;
                 }
 
-                $persenDp = (int) ($channel->persen_bayar_awal ?? 30);
-                $nominalDp = (int) round($totalHargaKamar * ($persenDp / 100));
-                $sisaTagihan = max(0, $totalHargaKamar - $nominalDp);
+                if ($tamu) {
+                    $tamu->update($tamuData);
+                } else {
+                    $tamu = Tamu::create($tamuData);
+                }
 
-                $buktiPath = $request->file('bukti_bayar')->store('bukti-bayar', 'public');
+                session(['booking_nik_ktp' => $request->nik_ktp]);
 
-                $reservasi = Reservasi::create([
+                $channelOnline = ChannelReservasi::where('nama_channel', 'ILIKE', '%online%')->first();
+                $jumlahMalam = max(1, (int) Carbon::parse($request->tgl_checkin_rencana)
+                    ->diffInDays(Carbon::parse($request->tgl_checkout_rencana)));
+
+                $totalHarga = 0;
+                foreach ($kamars as $kamar) {
+                    $hargaMalam = (int) ($kamar->tipeKamar->harga_per_malam ?? 0);
+                    $totalHarga += $hargaMalam * $jumlahMalam;
+                }
+
+                $dp = (int) round($totalHarga * 0.30);
+                $sisa = $totalHarga - $dp;
+                $pathBukti = $request->file('bukti_bayar')->store('bukti_bayar', 'public');
+
+                $reservasi = new Reservasi([
                     'kode_booking'         => $this->generateKodeBooking('ONL'),
                     'id_tamu'              => $tamu->id_tamu,
-                    'id_channel'           => $channel->id_channel,
+                    'id_channel'           => $channelOnline->id_channel ?? 1,
                     'id_pegawai'           => null,
-                    'id_metode_bayar_awal' => $request->id_metode_bayar_awal,
-                    'tgl_pesan'            => now(),
                     'tgl_checkin_rencana'  => $request->tgl_checkin_rencana,
                     'tgl_checkout_rencana' => $request->tgl_checkout_rencana,
-                    'total_harga_kamar'    => $totalHargaKamar,
-                    'nominal_bayar_awal'   => $nominalDp,
-                    'sisa_tagihan_kamar'   => $sisaTagihan,
-                    'bukti_bayar'          => $buktiPath,
+                    'total_harga_kamar'    => $totalHarga,
+                    'nominal_bayar_awal'   => $dp,
+                    'sisa_tagihan_kamar'   => $sisa,
+                    'id_metode_bayar_awal' => $request->id_metode_bayar_awal,
+                    'bukti_bayar'          => $pathBukti,
                     'status_bayar_kamar'   => 'Belum Bayar',
                     'status_reservasi'     => 'Pending',
                 ]);
-
-                foreach ($itemsDetail as $detail) {
-                    DetailReservasi::create([
-                        'id_reservasi'     => $reservasi->id_reservasi,
-                        'id_kamar'         => $detail['id_kamar'],
-                        'harga_saat_pesan' => $detail['harga_saat_pesan'],
-                        'subtotal'         => $detail['subtotal'],
-                    ]);
+                $reservasi->tgl_pesan = now();
+                // [PERBAIKAN] Isi kolom jumlah_malam pada tabel reservasi
+                if (Schema::hasColumn('reservasi', 'jumlah_malam')) {
+                    $reservasi->jumlah_malam = $jumlahMalam;
                 }
+                $reservasi->save();
 
-                // Kamar tetap 'Tersedia' sampai DP diverifikasi oleh Resepsionis
-                return $reservasi;
+                $this->simpanDetailReservasi($reservasi->id_reservasi, $kamars, $jumlahMalam);
+
+                return $reservasi->kode_booking;
             });
 
             return redirect()->route('booking.index')
-                ->with('success', "Reservasi online berhasil dibuat dengan kode {$reservasi->kode_booking}. Menunggu verifikasi DP oleh Resepsionis.");
-        } catch (\RuntimeException $e) {
+                ->with('success', "Reservasi online {$kodeBooking} berhasil dikirim. Menunggu verifikasi DP oleh Resepsionis.");
+        } catch (\Throwable $e) {
+            if ($pathBukti && Storage::disk('public')->exists($pathBukti)) {
+                Storage::disk('public')->delete($pathBukti);
+            }
+
             return back()->withInput()->with('error', $e->getMessage());
         }
     }
 
     /**
-     * Halaman daftar & form Reservasi Di Tempat (Walk-in) untuk role 'resepsionis'
+     * Halaman Kelola Reservasi & Form Walk-In untuk Resepsionis
      */
     public function index(Request $request)
     {
         $statusFilter = $request->query('status');
 
-        $reservasis = Reservasi::with(['tamu', 'channel', 'pegawai', 'metodeBayarAwal', 'detailReservasi.kamar.tipeKamar'])
+        $tamus = Tamu::orderBy('nama_lengkap')->get();
+        $metodes = MetodePembayaran::orderBy('nama_metode')->get();
+
+        $kamars = Kamar::with('tipeKamar')
+            ->orderBy('nomor_kamar')
+            ->get()
+            ->sortBy(fn ($k) => $k->tipeKamar->harga_per_malam ?? 0)
+            ->values();
+
+        $reservasis = Reservasi::with(['tamu', 'channel', 'detailReservasi.kamar'])
             ->when($statusFilter, fn ($q) => $q->where('status_reservasi', $statusFilter))
             ->orderByDesc('id_reservasi')
             ->paginate(10)
             ->withQueryString();
 
-        $tamus = Tamu::orderBy('nama_lengkap')->get();
-        $kamars = Kamar::with('tipeKamar')
-            ->where('status_kamar', 'Tersedia')
-            ->orderBy('nomor_kamar')
-            ->get();
-        $metodes = MetodePembayaran::orderBy('nama_metode')->get();
-
-        return view('reservasi.index', compact('reservasis', 'tamus', 'kamars', 'metodes', 'statusFilter'));
+        return view('reservasi.index', compact('tamus', 'metodes', 'kamars', 'reservasis', 'statusFilter'));
     }
 
     /**
-     * Simpan Reservasi Di Tempat / Walk-in (Langsung Lunas 100%, Confirmed, kamar -> Dipesan)
+     * Simpan Reservasi Walk-In (Langsung Lunas 100% -> Confirmed)
      */
-    public function storeWalkIn(StoreReservasiWalkInRequest $request)
+    public function walkInStore(Request $request)
     {
-        $channel = ChannelReservasi::where('nama_channel', 'Di Tempat')->first();
-        if (!$channel) {
-            return back()->withInput()->with('error', 'Channel reservasi "Di Tempat" belum tersedia di master.');
-        }
-
-        $malam = max(1, Carbon::parse($request->tgl_checkin_rencana)->diffInDays(Carbon::parse($request->tgl_checkout_rencana)));
+        $request->validate([
+            'id_tamu'              => 'required|integer|exists:tamu,id_tamu',
+            'tgl_checkin_rencana'  => 'required|date|after_or_equal:today',
+            'tgl_checkout_rencana' => 'required|date|after:tgl_checkin_rencana',
+            'id_metode_bayar_awal' => 'required|integer|exists:metode_pembayaran,id_metode',
+            'kamar_ids'            => 'required|array|min:1',
+            'kamar_ids.*'          => 'integer|exists:kamar,id_kamar',
+        ]);
 
         try {
-            $reservasi = DB::transaction(function () use ($request, $channel, $malam) {
+            $kodeBooking = DB::transaction(function () use ($request) {
+                $tidakTersedia = $this->getKamarTidakTersedia(
+                    $request->tgl_checkin_rencana,
+                    $request->tgl_checkout_rencana
+                );
+
                 $kamars = Kamar::with('tipeKamar')
                     ->whereIn('id_kamar', $request->kamar_ids)
                     ->lockForUpdate()
                     ->get();
 
-                if ($kamars->count() !== count($request->kamar_ids)) {
-                    throw new \RuntimeException('Salah satu kamar yang dipilih tidak ditemukan.');
+                if ($kamars->count() !== count(array_unique($request->kamar_ids))) {
+                    throw new \RuntimeException('Salah satu kamar yang dipilih tidak valid.');
                 }
 
                 foreach ($kamars as $kamar) {
-                    if ($kamar->status_kamar !== 'Tersedia') {
-                        throw new \RuntimeException("Kamar {$kamar->nomor_kamar} sudah tidak tersedia.");
+                    if (isset($tidakTersedia[$kamar->id_kamar])) {
+                        throw new \RuntimeException("Kamar {$kamar->nomor_kamar} tidak tersedia ({$tidakTersedia[$kamar->id_kamar]}).");
                     }
                 }
 
-                $totalHargaKamar = 0;
-                $itemsDetail = [];
+                $channelWalkIn = ChannelReservasi::where('nama_channel', 'ILIKE', '%walk%')
+                    ->orWhere('nama_channel', 'ILIKE', '%tempat%')
+                    ->first();
+
+                $jumlahMalam = max(1, (int) Carbon::parse($request->tgl_checkin_rencana)
+                    ->diffInDays(Carbon::parse($request->tgl_checkout_rencana)));
+
+                $totalHarga = 0;
                 foreach ($kamars as $kamar) {
                     $hargaMalam = (int) ($kamar->tipeKamar->harga_per_malam ?? 0);
-                    $subtotal = $hargaMalam * $malam;
-                    $totalHargaKamar += $subtotal;
-
-                    $itemsDetail[] = [
-                        'kamar'            => $kamar,
-                        'harga_saat_pesan' => $hargaMalam,
-                        'subtotal'         => $subtotal,
-                    ];
+                    $totalHarga += $hargaMalam * $jumlahMalam;
                 }
 
-                $reservasi = Reservasi::create([
+                $reservasi = new Reservasi([
                     'kode_booking'         => $this->generateKodeBooking('WLK'),
                     'id_tamu'              => $request->id_tamu,
-                    'id_channel'           => $channel->id_channel,
+                    'id_channel'           => $channelWalkIn->id_channel ?? 2,
                     'id_pegawai'           => Auth::id(),
-                    'id_metode_bayar_awal' => $request->id_metode_bayar_awal,
-                    'tgl_pesan'            => now(),
                     'tgl_checkin_rencana'  => $request->tgl_checkin_rencana,
                     'tgl_checkout_rencana' => $request->tgl_checkout_rencana,
-                    'total_harga_kamar'    => $totalHargaKamar,
-                    'nominal_bayar_awal'   => $totalHargaKamar,
+                    'total_harga_kamar'    => $totalHarga,
+                    'nominal_bayar_awal'   => $totalHarga,
                     'sisa_tagihan_kamar'   => 0,
+                    'id_metode_bayar_awal' => $request->id_metode_bayar_awal,
                     'bukti_bayar'          => null,
                     'status_bayar_kamar'   => 'Lunas',
                     'status_reservasi'     => 'Confirmed',
                 ]);
+                $reservasi->tgl_pesan = now();
+                // [PERBAIKAN] Isi kolom jumlah_malam pada tabel reservasi
+                if (Schema::hasColumn('reservasi', 'jumlah_malam')) {
+                    $reservasi->jumlah_malam = $jumlahMalam;
+                }
+                $reservasi->save();
 
-                foreach ($itemsDetail as $item) {
-                    DetailReservasi::create([
-                        'id_reservasi'     => $reservasi->id_reservasi,
-                        'id_kamar'         => $item['kamar']->id_kamar,
-                        'harga_saat_pesan' => $item['harga_saat_pesan'],
-                        'subtotal'         => $item['subtotal'],
-                    ]);
+                $this->simpanDetailReservasi($reservasi->id_reservasi, $kamars, $jumlahMalam);
 
-                    $item['kamar']->update(['status_kamar' => 'Dipesan']);
+                foreach ($kamars as $kamar) {
+                    if ($kamar->status_kamar === 'Tersedia') {
+                        $kamar->update(['status_kamar' => 'Dipesan']);
+                    }
                 }
 
-                return $reservasi;
+                return $reservasi->kode_booking;
             });
 
             return redirect()->route('reservasi.index')
-                ->with('success', "Reservasi walk-in {$reservasi->kode_booking} berhasil dicatat dan lunas.");
-        } catch (\RuntimeException $e) {
+                ->with('success', "Reservasi Walk-in {$kodeBooking} berhasil dibuat (Lunas & Confirmed).");
+        } catch (\Throwable $e) {
             return back()->withInput()->with('error', $e->getMessage());
         }
     }
 
     /**
-     * Verifikasi DP 30% Reservasi Online oleh Resepsionis (Setujui / Tolak)
+     * Verifikasi DP Online oleh Resepsionis (Setujui / Tolak)
      */
     public function verifikasi(Request $request, $id)
     {
@@ -275,54 +286,183 @@ class ReservasiController extends Controller
         ]);
 
         try {
-            $hasil = DB::transaction(function () use ($request, $id) {
-                $reservasi = Reservasi::with('detailReservasi.kamar')
+            $pesan = DB::transaction(function () use ($request, $id) {
+                $reservasi = Reservasi::with('detailReservasi')
                     ->lockForUpdate()
                     ->findOrFail($id);
 
                 if ($reservasi->status_reservasi !== 'Pending') {
-                    throw new \RuntimeException('Hanya reservasi berstatus Pending yang dapat diverifikasi.');
+                    throw new \RuntimeException("Reservasi {$reservasi->kode_booking} sudah diproses sebelumnya.");
                 }
 
-                if ($request->keputusan === 'setujui') {
-                    // Cek ulang ketersediaan seluruh kamar sebelum mengunci status 'Dipesan'
-                    foreach ($reservasi->detailReservasi as $detail) {
-                        $kamar = Kamar::lockForUpdate()->findOrFail($detail->id_kamar);
-                        if ($kamar->status_kamar !== 'Tersedia') {
-                            throw new \RuntimeException("Kamar {$kamar->nomor_kamar} sudah terpakai status {$kamar->status_kamar}.");
-                        }
-                    }
-
-                    foreach ($reservasi->detailReservasi as $detail) {
-                        Kamar::where('id_kamar', $detail->id_kamar)
-                            ->update(['status_kamar' => 'Dipesan']);
-                    }
-
+                if ($request->keputusan === 'tolak') {
                     $reservasi->update([
-                        'id_pegawai'         => Auth::id(),
-                        'status_bayar_kamar' => 'DP Lunas',
-                        'status_reservasi'   => 'Confirmed',
+                        'id_pegawai'       => Auth::id(),
+                        'status_reservasi' => 'Batal',
                     ]);
 
-                    return "Reservasi {$reservasi->kode_booking} disetujui (DP Lunas) dan kamar kini berstatus Dipesan.";
+                    return "Reservasi {$reservasi->kode_booking} ditolak dan ditandai Batal.";
+                }
+
+                $tidakTersedia = $this->getKamarTidakTersedia(
+                    $reservasi->tgl_checkin_rencana,
+                    $reservasi->tgl_checkout_rencana,
+                    $reservasi->id_reservasi
+                );
+
+                foreach ($reservasi->detailReservasi as $detail) {
+                    $kamar = Kamar::lockForUpdate()->findOrFail($detail->id_kamar);
+
+                    if (isset($tidakTersedia[$kamar->id_kamar])) {
+                        throw new \RuntimeException("Gagal setujui: Kamar {$kamar->nomor_kamar} bentrok ({$tidakTersedia[$kamar->id_kamar]}).");
+                    }
+
+                    if ($kamar->status_kamar === 'Tersedia') {
+                        $kamar->update(['status_kamar' => 'Dipesan']);
+                    }
                 }
 
                 $reservasi->update([
-                    'id_pegawai'       => Auth::id(),
-                    'status_reservasi' => 'Batal',
+                    'id_pegawai'         => Auth::id(),
+                    'status_bayar_kamar' => 'DP Lunas',
+                    'status_reservasi'   => 'Confirmed',
                 ]);
 
-                return "Reservasi {$reservasi->kode_booking} ditolak dan ditandai Batal.";
+                return "Reservasi {$reservasi->kode_booking} berhasil diverifikasi (Confirmed).";
             });
 
-            return redirect()->route('reservasi.index')->with('success', $hasil);
-        } catch (\RuntimeException $e) {
+            return redirect()->route('reservasi.index')->with('success', $pesan);
+        } catch (\Throwable $e) {
             return redirect()->route('reservasi.index')->with('error', $e->getMessage());
         }
     }
 
+    /**
+     * Endpoint JSON untuk pengecekan real-time saat tanggal berubah di form
+     */
+    public function cekKamarTersedia(Request $request)
+    {
+        $checkIn  = $request->query('checkin');
+        $checkOut = $request->query('checkout');
+
+        if (!$checkIn || !$checkOut || $checkOut <= $checkIn) {
+            return response()->json(['tidak_tersedia' => []]);
+        }
+
+        return response()->json([
+            'tidak_tersedia' => $this->getKamarTidakTersedia($checkIn, $checkOut),
+        ]);
+    }
+
+    /**
+     * Cek daftar id_kamar yang tidak tersedia untuk rentang tanggal tertentu
+     */
+    private function getKamarTidakTersedia(string $checkIn, string $checkOut, ?int $excludeReservasiId = null): array
+    {
+        $alasan = [];
+
+        $maintenanceIds = Kamar::where('status_kamar', 'Maintenance')->pluck('id_kamar');
+        foreach ($maintenanceIds as $id) {
+            $alasan[$id] = 'Sedang Maintenance';
+        }
+
+        if ($checkIn <= now()->toDateString()) {
+            $sibukHariIni = Kamar::whereIn('status_kamar', ['Terisi', 'Kotor'])
+                ->get(['id_kamar', 'status_kamar']);
+            foreach ($sibukHariIni as $k) {
+                $alasan[$k->id_kamar] = 'Sedang ' . $k->status_kamar . ' hari ini';
+            }
+        }
+
+        $bentrokIds = DB::table('detail_reservasi')
+            ->join('reservasi', 'reservasi.id_reservasi', '=', 'detail_reservasi.id_reservasi')
+            ->whereIn('reservasi.status_reservasi', ['Pending', 'Confirmed', 'Checked-In'])
+            ->when($excludeReservasiId, fn ($q) => $q->where('reservasi.id_reservasi', '!=', $excludeReservasiId))
+            ->where('reservasi.tgl_checkin_rencana', '<', $checkOut)
+            ->where('reservasi.tgl_checkout_rencana', '>', $checkIn)
+            ->pluck('detail_reservasi.id_kamar')
+            ->unique();
+
+        foreach ($bentrokIds as $id) {
+            $alasan[$id] = 'Sudah dipesan di tanggal ini';
+        }
+
+        return $alasan;
+    }
+
+    /**
+     * [PERBAIKAN] Simpan detail_reservasi menyesuaikan kolom yang ada di database
+     */
+    private function simpanDetailReservasi(int $idReservasi, $kamars, int $jumlahMalam): void
+    {
+        $cols = Schema::getColumnListing('detail_reservasi');
+
+        foreach ($kamars as $kamar) {
+            $hargaMalam = (int) ($kamar->tipeKamar->harga_per_malam ?? 0);
+            $subtotal = $hargaMalam * $jumlahMalam;
+
+            $detail = new DetailReservasi();
+            $detail->id_reservasi = $idReservasi;
+            $detail->id_kamar = $kamar->id_kamar;
+
+            if (in_array('harga_per_malam', $cols, true)) {
+                $detail->harga_per_malam = $hargaMalam;
+            }
+            if (in_array('harga_satuan', $cols, true)) {
+                $detail->harga_satuan = $hargaMalam;
+            }
+            if (in_array('harga_kamar', $cols, true)) {
+                $detail->harga_kamar = $hargaMalam;
+            }
+            if (in_array('harga_kamar_saat_pesan', $cols, true)) {
+                $detail->harga_kamar_saat_pesan = $hargaMalam;
+            }
+            if (in_array('jumlah_malam', $cols, true)) {
+                $detail->jumlah_malam = $jumlahMalam;
+            }
+            if (in_array('subtotal', $cols, true)) {
+                $detail->subtotal = $subtotal;
+            }
+
+            $detail->save();
+        }
+    }
+
+    /**
+     * Ambil profil Tamu untuk user yang login tanpa bergantung pada kolom id_user
+     */
+    private function findTamuForUser($user): ?Tamu
+    {
+        if (!$user) {
+            return null;
+        }
+
+        if (Schema::hasColumn('tamu', 'id_user')) {
+            $tamu = Tamu::where('id_user', $user->id)->first();
+            if ($tamu) {
+                return $tamu;
+            }
+        }
+
+        if (session('booking_nik_ktp')) {
+            $tamu = Tamu::where('nik_ktp', session('booking_nik_ktp'))->first();
+            if ($tamu) {
+                return $tamu;
+            }
+        }
+
+        return Tamu::where('nama_lengkap', $user->name)->first();
+    }
+
+    /**
+     * Generate kode booking unik: ONL-YYYYMMDD-XXXX / WLK-YYYYMMDD-XXXX
+     */
     private function generateKodeBooking(string $prefix): string
     {
-        return $prefix . '-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4));
+        do {
+            $kode = $prefix . '-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4));
+        } while (Reservasi::where('kode_booking', $kode)->exists());
+
+        return $kode;
     }
 }
