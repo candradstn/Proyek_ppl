@@ -38,6 +38,11 @@ Route::middleware(['auth', 'role:resepsionis'])->group(function () {
     Route::patch('/reservasi/{id}/verifikasi', [ReservasiController::class, 'verifikasi'])->name('reservasi.verifikasi');
 });
 
+Route::middleware(['auth'])->group(function () {
+    Route::get('/cek-kamar-tersedia', [ReservasiController::class, 'cekKamarTersedia'])
+        ->name('kamar.cek-tersedia');
+});
+
 Route::get('/check-in', [CheckInController::class, 'index'])->name('check-in.index');
 Route::get('/check-in/{id}/proses', [CheckInController::class, 'create'])->name('check-in.create');
 Route::post('/check-in/{id}/proses', [CheckInController::class, 'store'])->name('check-in.store');

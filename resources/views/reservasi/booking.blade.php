@@ -195,6 +195,8 @@ document.addEventListener('DOMContentLoaded', function () {
     const checkOutInput = document.querySelector('input[name="tgl_checkout_rencana"]');
     const kamarCheckboxes = document.querySelectorAll('input[name="kamar_ids[]"]');
     const metodeSelect = document.getElementById('metodeBayarSelect');
+    const statusCekEl = document.getElementById('statusCekTanggal');
+    const cekUrl = "{{ route('kamar.cek-tersedia') }}";
 
     const calcMalam = document.getElementById('calcMalam');
     const calcTotal = document.getElementById('calcTotal');
@@ -219,12 +221,77 @@ document.addEventListener('DOMContentLoaded', function () {
         return diff > 0 ? diff : 1;
     }
 
+    async function cekKetersediaanKamar() {
+        const checkin = checkInInput?.value;
+        const checkout = checkOutInput?.value;
+
+        if (!checkin || !checkout || checkout <= checkin) {
+            if (statusCekEl) {
+                statusCekEl.textContent = 'Tanggal check-out harus setelah tanggal check-in.';
+                statusCekEl.className = 'small text-danger';
+            }
+            return;
+        }
+
+        if (statusCekEl) {
+            statusCekEl.textContent = 'Mengecek ketersediaan kamar...';
+            statusCekEl.className = 'small text-body-secondary';
+        }
+
+        try {
+            const res = await fetch(`${cekUrl}?checkin=${encodeURIComponent(checkin)}&checkout=${encodeURIComponent(checkout)}`);
+            const data = await res.json();
+            const tidakTersedia = data.tidak_tersedia || {};
+
+            let jumlahTersedia = 0;
+            kamarCheckboxes.forEach(cb => {
+                const id = cb.value;
+                const card = document.querySelector(`[data-kamar-card="${id}"]`);
+                const badge = document.querySelector(`[data-badge="${id}"]`);
+                const alasanEl = document.querySelector(`[data-alasan="${id}"]`);
+
+                if (tidakTersedia[id]) {
+                    cb.checked = false;
+                    cb.disabled = true;
+                    card?.classList.add('opacity-50', 'bg-body-secondary');
+                    card?.classList.remove('bg-body');
+                    if (badge) {
+                        badge.textContent = 'Tidak Tersedia';
+                        badge.className = 'badge bg-danger-subtle text-danger-emphasis kamar-status-badge';
+                    }
+                    if (alasanEl) alasanEl.textContent = tidakTersedia[id];
+                } else {
+                    jumlahTersedia++;
+                    cb.disabled = false;
+                    card?.classList.remove('opacity-50', 'bg-body-secondary');
+                    card?.classList.add('bg-body');
+                    if (badge) {
+                        badge.textContent = 'Tersedia';
+                        badge.className = 'badge bg-success-subtle text-success-emphasis kamar-status-badge';
+                    }
+                    if (alasanEl) alasanEl.textContent = '';
+                }
+            });
+
+            if (statusCekEl) {
+                statusCekEl.textContent = `${jumlahTersedia} kamar tersedia untuk tanggal ini`;
+                statusCekEl.className = 'small text-success';
+            }
+            updateRingkasan();
+        } catch (err) {
+            if (statusCekEl) {
+                statusCekEl.textContent = 'Gagal memuat ketersediaan kamar.';
+                statusCekEl.className = 'small text-danger';
+            }
+        }
+    }
+
     function updateRingkasan() {
         const malam = hitungMalam();
         let hargaPerMalam = 0;
 
         kamarCheckboxes.forEach(cb => {
-            if (cb.checked) {
+            if (cb.checked && !cb.disabled) {
                 hargaPerMalam += parseInt(cb.dataset.harga || 0, 10);
             }
         });
@@ -266,11 +333,12 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    checkInInput?.addEventListener('change', updateRingkasan);
-    checkOutInput?.addEventListener('change', updateRingkasan);
+    checkInInput?.addEventListener('change', () => { cekKetersediaanKamar(); updateRingkasan(); });
+    checkOutInput?.addEventListener('change', () => { cekKetersediaanKamar(); updateRingkasan(); });
     kamarCheckboxes.forEach(cb => cb.addEventListener('change', updateRingkasan));
     metodeSelect?.addEventListener('change', updateRingkasan);
 
+    cekKetersediaanKamar();
     updateRingkasan();
 });
 </script>
