@@ -23,6 +23,7 @@ class ReservasiController extends Controller
      */
     public function bookingIndex()
     {
+
         $user = Auth::user();
         $tamu = $this->findTamuForUser($user);
 

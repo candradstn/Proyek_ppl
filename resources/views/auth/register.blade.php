@@ -1,77 +1,105 @@
-@extends('layouts.app')
+@extends('layouts.guest')
+
+@section('title', 'Daftar')
 
 @section('content')
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card">
-                <div class="card-header">{{ __('Register') }}</div>
+    <div class="card card-outline card-primary">
+        <div class="card-header text-center">
+            <h1 class="mb-0"><b>Hotel</b> California</h1>
+        </div>
 
-                <div class="card-body">
-                    <form method="POST" action="{{ route('register') }}">
-                        @csrf
+        <div class="card-body">
+            <p class="login-box-msg">Buat akun tamu</p>
 
-                        <div class="row mb-3">
-                            <label for="name" class="col-md-4 col-form-label text-md-end">{{ __('Name') }}</label>
-
-                            <div class="col-md-6">
-                                <input id="name" type="text" class="form-control @error('name') is-invalid @enderror" name="name" value="{{ old('name') }}" required autocomplete="name" autofocus>
-
-                                @error('name')
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                            </div>
-                        </div>
-
-                        <div class="row mb-3">
-                            <label for="email" class="col-md-4 col-form-label text-md-end">{{ __('Email Address') }}</label>
-
-                            <div class="col-md-6">
-                                <input id="email" type="email" class="form-control @error('email') is-invalid @enderror" name="email" value="{{ old('email') }}" required autocomplete="email">
-
-                                @error('email')
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                            </div>
-                        </div>
-
-                        <div class="row mb-3">
-                            <label for="password" class="col-md-4 col-form-label text-md-end">{{ __('Password') }}</label>
-
-                            <div class="col-md-6">
-                                <input id="password" type="password" class="form-control @error('password') is-invalid @enderror" name="password" required autocomplete="new-password">
-
-                                @error('password')
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                            </div>
-                        </div>
-
-                        <div class="row mb-3">
-                            <label for="password-confirm" class="col-md-4 col-form-label text-md-end">{{ __('Confirm Password') }}</label>
-
-                            <div class="col-md-6">
-                                <input id="password-confirm" type="password" class="form-control" name="password_confirmation" required autocomplete="new-password">
-                            </div>
-                        </div>
-
-                        <div class="row mb-0">
-                            <div class="col-md-6 offset-md-4">
-                                <button type="submit" class="btn btn-primary">
-                                    {{ __('Register') }}
-                                </button>
-                            </div>
-                        </div>
-                    </form>
+            @if ($errors->any())
+                <div class="alert alert-danger">
+                    <ul class="mb-0">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
                 </div>
-            </div>
+            @endif
+
+            <form method="POST" action="{{ route('register') }}">
+                @csrf
+
+                <div class="input-group mb-3">
+                    <input
+                        id="name"
+                        type="text"
+                        name="name"
+                        value="{{ old('name') }}"
+                        class="form-control"
+                        placeholder="Nama lengkap"
+                        autocomplete="name"
+                        required
+                        autofocus
+                    >
+                    <div class="input-group-text">
+                        <i class="bi bi-person"></i>
+                    </div>
+                </div>
+
+                <div class="input-group mb-3">
+                    <input
+                        id="email"
+                        type="email"
+                        name="email"
+                        value="{{ old('email') }}"
+                        class="form-control"
+                        placeholder="Email"
+                        autocomplete="email"
+                        required
+                    >
+                    <div class="input-group-text">
+                        <i class="bi bi-envelope"></i>
+                    </div>
+                </div>
+
+                <div class="input-group mb-3">
+                    <input
+                        id="password"
+                        type="password"
+                        name="password"
+                        class="form-control"
+                        placeholder="Password (minimal 8 karakter)"
+                        autocomplete="new-password"
+                        minlength="8"
+                        required
+                    >
+                    <div class="input-group-text">
+                        <i class="bi bi-lock"></i>
+                    </div>
+                </div>
+
+                <div class="input-group mb-3">
+                    <input
+                        id="password-confirm"
+                        type="password"
+                        name="password_confirmation"
+                        class="form-control"
+                        placeholder="Ulangi password"
+                        autocomplete="new-password"
+                        minlength="8"
+                        required
+                    >
+                    <div class="input-group-text">
+                        <i class="bi bi-lock-fill"></i>
+                    </div>
+                </div>
+
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-primary">
+                        Daftar
+                    </button>
+                </div>
+            </form>
+
+            <p class="mt-3 mb-0 text-center">
+                Sudah punya akun?
+                <a href="{{ route('login') }}">Masuk</a>
+            </p>
         </div>
     </div>
-</div>
 @endsection
