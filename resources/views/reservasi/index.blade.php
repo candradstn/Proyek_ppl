@@ -54,30 +54,56 @@
                     @error('id_metode_bayar_awal') <div class="invalid-feedback">{{ $message }}</div> @enderror
                 </div>
 
+                {{-- Pilih Kamar Dikelompokkan Per Tipe (Adaptif Dark & Light Mode) --}}
                 <div class="mb-3">
-                    <label class="form-label">Pilih Kamar Tersedia</label>
-                    @error('kamar_ids') <div class="text-danger small mb-1">{{ $message }}</div> @enderror
-                    <div class="row">
-                        @forelse ($kamars as $k)
-                            <div class="col-md-4 mb-2">
-                                <div class="form-check border rounded p-2">
-                                    <input class="form-check-input ms-1" type="checkbox" name="kamar_ids[]"
-                                           value="{{ $k->id_kamar }}" id="wl_kamar_{{ $k->id_kamar }}"
-                                           data-harga="{{ $k->tipeKamar->harga_per_malam ?? 0 }}"
-                                           {{ in_array($k->id_kamar, old('kamar_ids', [])) ? 'checked' : '' }}>
-                                    <label class="form-check-label ms-2" for="wl_kamar_{{ $k->id_kamar }}">
-                                        <strong>Kamar {{ $k->nomor_kamar }}</strong> ({{ $k->tipeKamar->nama_tipe ?? '-' }})<br>
-                                        <span class="text-muted small">{{ numberToRupiah($k->tipeKamar->harga_per_malam ?? 0) }} / malam</span>
-                                    </label>
-                                </div>
-                            </div>
-                        @empty
-                            <div class="col-12"><div class="alert alert-warning mb-0">Tidak ada kamar Tersedia.</div></div>
-                        @endforelse
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <label class="form-label mb-0">
+                            Pilih Kamar (Bisa lebih dari 1 untuk keluarga/rombongan)
+                        </label>
+                        <span id="wlStatusCekTanggal" class="small text-body-secondary">Mengecek ketersediaan...</span>
                     </div>
+                    @error('kamar_ids') <div class="text-danger small mb-2">{{ $message }}</div> @enderror
+
+                    @php
+                        $kamarsByTipe = $kamars->groupBy(fn ($k) => $k->tipeKamar->nama_tipe ?? 'Lainnya');
+                    @endphp
+
+                    @forelse ($kamarsByTipe as $namaTipe => $listKamar)
+                        @php $hargaTipe = $listKamar->first()->tipeKamar->harga_per_malam ?? 0; @endphp
+                        <div class="border rounded p-3 mb-3 bg-body-tertiary">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <strong class="text-primary">{{ $namaTipe }}</strong>
+                                <span class="badge bg-primary-subtle text-primary-emphasis border">
+                                    {{ numberToRupiah($hargaTipe) }} / malam
+                                </span>
+                            </div>
+                            <div class="row">
+                                @foreach ($listKamar as $k)
+                                    <div class="col-md-4 mb-2">
+                                        <div class="form-check border rounded p-2 bg-body text-body"
+                                             data-wl-card="{{ $k->id_kamar }}">
+                                            <input class="form-check-input ms-1" type="checkbox" name="kamar_ids[]"
+                                                   value="{{ $k->id_kamar }}" id="wl_kamar_{{ $k->id_kamar }}"
+                                                   data-harga="{{ $k->tipeKamar->harga_per_malam ?? 0 }}"
+                                                   {{ in_array($k->id_kamar, old('kamar_ids', [])) ? 'checked' : '' }}>
+                                            <label class="form-check-label ms-2 w-100" for="wl_kamar_{{ $k->id_kamar }}">
+                                                <div class="d-flex justify-content-between align-items-center pe-1">
+                                                    <strong>Kamar {{ $k->nomor_kamar }}</strong>
+                                                    <span class="badge bg-success-subtle text-success-emphasis"
+                                                          data-wl-badge="{{ $k->id_kamar }}">Tersedia</span>
+                                                </div>
+                                                <span class="text-body-secondary small" data-wl-alasan="{{ $k->id_kamar }}"></span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @empty
+                        <div class="alert alert-warning mb-0">Belum ada data kamar.</div>
+                    @endforelse
                 </div>
 
-                {{-- Ringkasan Total Walk-in Lunas 100% --}}
                 <div class="card bg-body-tertiary border mb-3">
                     <div class="card-body py-2">
                         <div class="d-flex justify-content-between small">
@@ -144,7 +170,7 @@
                                 <td>{{ $r->channel->nama_channel ?? '-' }}</td>
                                 <td>
                                     @foreach ($r->detailReservasi as $d)
-                                        <span class="badge bg-light text-dark border">{{ $d->kamar->nomor_kamar ?? '-' }}</span>
+                                        <span class="badge bg-body-secondary text-body border">{{ $d->kamar->nomor_kamar ?? '-' }}</span>
                                     @endforeach
                                 </td>
                                 <td class="small">
@@ -156,7 +182,7 @@
                                     @if ($r->bukti_bayar)
                                         <a href="{{ asset('storage/' . $r->bukti_bayar) }}" target="_blank" class="btn btn-sm btn-outline-info">Lihat</a>
                                     @else
-                                        <span class="text-muted small">-</span>
+                                        <span class="text-body-secondary small">-</span>
                                     @endif
                                 </td>
                                 <td>{{ $r->status_bayar_kamar }}</td>
@@ -176,13 +202,13 @@
                                             <button type="submit" class="btn btn-danger btn-sm">Tolak</button>
                                         </form>
                                     @else
-                                        <span class="text-muted small">-</span>
+                                        <span class="text-body-secondary small">-</span>
                                     @endif
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="9" class="text-center py-3 text-muted">Belum ada data reservasi.</td>
+                                <td colspan="9" class="text-center py-3 text-body-secondary">Belum ada data reservasi.</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -203,9 +229,71 @@ document.addEventListener('DOMContentLoaded', function () {
     const kamarCheckboxes = document.querySelectorAll('input[name="kamar_ids[]"]');
     const wlMalam = document.getElementById('wlMalam');
     const wlTotal = document.getElementById('wlTotal');
+    const statusCekEl = document.getElementById('wlStatusCekTanggal');
+    const cekUrl = "{{ route('kamar.cek-tersedia') }}";
 
     function formatRp(num) {
         return 'Rp ' + Math.round(num).toLocaleString('id-ID');
+    }
+
+    async function cekKetersediaanWalkIn() {
+        const checkin = checkInInput?.value;
+        const checkout = checkOutInput?.value;
+
+        if (!checkin || !checkout || checkout <= checkin) {
+            if (statusCekEl) {
+                statusCekEl.textContent = 'Tanggal check-out harus setelah tanggal check-in.';
+                statusCekEl.className = 'small text-danger';
+            }
+            return;
+        }
+
+        try {
+            const res = await fetch(`${cekUrl}?checkin=${encodeURIComponent(checkin)}&checkout=${encodeURIComponent(checkout)}`);
+            const data = await res.json();
+            const tidakTersedia = data.tidak_tersedia || {};
+
+            let jumlahTersedia = 0;
+            kamarCheckboxes.forEach(cb => {
+                const id = cb.value;
+                const card = document.querySelector(`[data-wl-card="${id}"]`);
+                const badge = document.querySelector(`[data-wl-badge="${id}"]`);
+                const alasanEl = document.querySelector(`[data-wl-alasan="${id}"]`);
+
+                if (tidakTersedia[id]) {
+                    cb.checked = false;
+                    cb.disabled = true;
+                    card?.classList.add('opacity-50', 'bg-body-secondary');
+                    card?.classList.remove('bg-body');
+                    if (badge) {
+                        badge.textContent = 'Tidak Tersedia';
+                        badge.className = 'badge bg-danger-subtle text-danger-emphasis';
+                    }
+                    if (alasanEl) alasanEl.textContent = tidakTersedia[id];
+                } else {
+                    jumlahTersedia++;
+                    cb.disabled = false;
+                    card?.classList.remove('opacity-50', 'bg-body-secondary');
+                    card?.classList.add('bg-body');
+                    if (badge) {
+                        badge.textContent = 'Tersedia';
+                        badge.className = 'badge bg-success-subtle text-success-emphasis';
+                    }
+                    if (alasanEl) alasanEl.textContent = '';
+                }
+            });
+
+            if (statusCekEl) {
+                statusCekEl.textContent = `${jumlahTersedia} kamar tersedia untuk tanggal ini`;
+                statusCekEl.className = 'small text-success';
+            }
+            hitungWalkIn();
+        } catch (err) {
+            if (statusCekEl) {
+                statusCekEl.textContent = 'Gagal memuat ketersediaan kamar.';
+                statusCekEl.className = 'small text-danger';
+            }
+        }
     }
 
     function hitungWalkIn() {
@@ -219,17 +307,18 @@ document.addEventListener('DOMContentLoaded', function () {
 
         let hargaPerMalam = 0;
         kamarCheckboxes.forEach(cb => {
-            if (cb.checked) hargaPerMalam += parseInt(cb.dataset.harga || 0, 10);
+            if (cb.checked && !cb.disabled) hargaPerMalam += parseInt(cb.dataset.harga || 0, 10);
         });
 
         wlMalam.textContent = malam + ' malam';
         wlTotal.textContent = formatRp(hargaPerMalam * malam);
     }
 
-    checkInInput?.addEventListener('change', hitungWalkIn);
-    checkOutInput?.addEventListener('change', hitungWalkIn);
+    checkInInput?.addEventListener('change', () => { cekKetersediaanWalkIn(); hitungWalkIn(); });
+    checkOutInput?.addEventListener('change', () => { cekKetersediaanWalkIn(); hitungWalkIn(); });
     kamarCheckboxes.forEach(cb => cb.addEventListener('change', hitungWalkIn));
 
+    cekKetersediaanWalkIn();
     hitungWalkIn();
 });
 </script>

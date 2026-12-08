@@ -15,7 +15,7 @@ class RegisterController extends Controller
 {
     use RegistersUsers;
 
-    protected $redirectTo = '/booking';
+    protected $redirectTo = '/';
 
     public function __construct()
     {
@@ -44,20 +44,23 @@ class RegisterController extends Controller
         if ($roleTamu) {
             UserRole::create([
                 'user_id' => $user->id,
-                'role_id' => $roleTamu->id,
+                'role_id' => $roleTamu->id_role ?? $roleTamu->id,
             ]);
         }
 
         return $user;
     }
 
-    protected function registered(Request $request, $user)
+    protected function registered(Request $request,$user)
     {
-        $userRole = UserRole::with('role')->where('user_id', $user->id)->first();
+        $userRole = UserRole::with('role')->where('user_id',$user->id)->first();
 
         session([
             'user_role_id' => $userRole?->role_id,
             'user_role'    => $userRole?->role?->nama_role,
         ]);
+
+        return redirect()->intended(route('katalog'))
+            ->with('success', 'Pendaftaran berhasil! Selamat datang.');
     }
 }
