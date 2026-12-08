@@ -41,24 +41,49 @@
     @stack('styles')
 </head>
 <body>
-    <nav class="navbar navbar-expand bg-white border-bottom">
+    <nav class="navbar navbar-expand bg-white border-bottom sticky-top">
         <div class="container">
-            <a class="navbar-brand d-flex align-items-center" href="{{ route('katalog') }}">
-                <img src="{{ asset('images/hotel-california.png') }}"
-                     alt="Hotel California"
-                     style="height: 48px; width: auto;">
-            </a>
+            <div class="d-flex align-items-center gap-4">
+                <a class="navbar-brand d-flex align-items-center me-0" href="{{ route('katalog') }}">
+                    <img src="{{ asset('images/hotel-california.png') }}"
+                         alt="Hotel California"
+                         style="height: 48px; width: auto;">
+                </a>
+
+                <ul class="navbar-nav flex-row gap-2">
+                    <li class="nav-item">
+                        <a href="{{ route('katalog') }}"
+                           class="nav-link px-2 {{ request()->routeIs('katalog') ? 'fw-semibold text-primary' : 'text-secondary' }}">
+                            Katalog Kamar
+                        </a>
+                    </li>
+                    @if (auth()->check() && session('user_role') === 'tamu')
+                        <li class="nav-item">
+                            <a href="{{ route('reservasi.saya') }}"
+                               class="nav-link px-2 {{ request()->routeIs('reservasi.saya') ? 'fw-semibold text-primary' : 'text-secondary' }}">
+                                Riwayat Reservasi Saya
+                            </a>
+                        </li>
+                    @endif
+                </ul>
+            </div>
 
             <div class="d-flex align-items-center gap-2">
                 @guest
                     <a href="{{ route('login') }}" class="btn btn-outline-primary">Masuk</a>
                     <a href="{{ route('register') }}" class="btn btn-primary">Daftar</a>
                 @else
-                    <span>{{ auth()->user()->name }}</span>
+                    @if (session('user_role') === 'resepsionis')
+                        <a href="{{ route('dashboard') }}" class="btn btn-outline-primary btn-sm">Dashboard</a>
+                    @elseif (session('user_role') === 'housekeeper')
+                        <a href="{{ route('cleaning.index') }}" class="btn btn-outline-primary btn-sm">Cleaning Kamar</a>
+                    @endif
 
-                    <form method="POST" action="{{ route('logout') }}">
+                    <span class="text-muted small d-none d-md-inline">{{ auth()->user()->name }}</span>
+
+                    <form method="POST" action="{{ route('logout') }}" class="mb-0">
                         @csrf
-                        <button type="submit" class="btn btn-outline-secondary">Keluar</button>
+                        <button type="submit" class="btn btn-outline-secondary btn-sm">Keluar</button>
                     </form>
                 @endguest
             </div>
@@ -66,15 +91,30 @@
     </nav>
 
     <main class="container py-4">
+        @if (session('success'))
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                {{ session('success') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+            </div>
+        @endif
+
+        @if (session('error'))
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                {{ session('error') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+            </div>
+        @endif
+
         @yield('content')
     </main>
 
-    <footer class="bg-white border-top py-3">
+    <footer class="bg-white border-top py-3 mt-4">
         <div class="container text-muted small">
             Reservasi Hotel
         </div>
     </footer>
 
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     @stack('scripts')
 </body>
 </html>

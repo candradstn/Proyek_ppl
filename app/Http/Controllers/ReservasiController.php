@@ -19,11 +19,10 @@ use Illuminate\Support\Str;
 class ReservasiController extends Controller
 {
     /**
-     * Halaman Booking Online untuk Tamu
+     * Halaman Form Booking Online mandiri untuk role 'tamu'
      */
-    public function bookingIndex()
+    public function bookingIndex(Request $request)
     {
-
         $user = Auth::user();
         $tamu = $this->findTamuForUser($user);
 
@@ -37,14 +36,14 @@ class ReservasiController extends Controller
             ->sortBy(fn ($k) => $k->tipeKamar->harga_per_malam ?? 0)
             ->values();
 
-        $riwayat = $tamu
-            ? Reservasi::with(['detailReservasi.kamar.tipeKamar', 'channel'])
-                ->where('id_tamu', $tamu->id_tamu)
-                ->orderByDesc('id_reservasi')
-                ->get()
-            : collect();
+        $selectedKamarId = $request->query('kamar');
 
-        return view('reservasi.booking', compact('user', 'tamu', 'metodes', 'kamars', 'riwayat'));
+        return view('reservasi.booking', compact('user', 'tamu', 'metodes', 'kamars', 'selectedKamarId'));
+    }
+
+    public function storeOnline(Request $request)
+    {
+        return $this->bookingStore($request);
     }
 
     /**
@@ -140,7 +139,6 @@ class ReservasiController extends Controller
                     'status_reservasi'     => 'Pending',
                 ]);
                 $reservasi->tgl_pesan = now();
-                // [PERBAIKAN] Isi kolom jumlah_malam pada tabel reservasi
                 if (Schema::hasColumn('reservasi', 'jumlah_malam')) {
                     $reservasi->jumlah_malam = $jumlahMalam;
                 }
@@ -151,8 +149,7 @@ class ReservasiController extends Controller
                 return $reservasi->kode_booking;
             });
 
-            return redirect()->route('booking.index')
-                ->with('success', "Reservasi online {$kodeBooking} berhasil dikirim. Menunggu verifikasi DP oleh Resepsionis.");
+            return redirect()->route('booking.sukses', $kodeBooking);
         } catch (\Throwable $e) {
             if ($pathBukti && Storage::disk('public')->exists($pathBukti)) {
                 Storage::disk('public')->delete($pathBukti);
@@ -160,6 +157,45 @@ class ReservasiController extends Controller
 
             return back()->withInput()->with('error', $e->getMessage());
         }
+    }
+
+    /**
+     * Kartu Bukti Pengiriman Reservasi Berhasil untuk role 'tamu'
+     */
+    public function bookingSukses(string $kodeBooking)
+    {
+        $user = Auth::user();
+        $tamu = $this->findTamuForUser($user);
+
+        if (!$tamu) {
+            abort(404);
+        }
+
+        $reservasi = Reservasi::with(['tamu', 'channel', 'metodeBayarAwal', 'detailReservasi.kamar.tipeKamar'])
+            ->where('kode_booking', $kodeBooking)
+            ->where('id_tamu', $tamu->id_tamu)
+            ->firstOrFail();
+
+        return view('reservasi.sukses', compact('reservasi'));
+    }
+
+    /**
+     * Halaman Khusus Riwayat Reservasi untuk role 'tamu'
+     */
+    public function riwayatSaya()
+    {
+        $user = Auth::user();
+        $tamu = $this->findTamuForUser($user);
+
+        $riwayat = collect();
+        if ($tamu) {
+            $riwayat = Reservasi::with(['channel', 'metodeBayarAwal', 'detailReservasi.kamar.tipeKamar'])
+                ->where('id_tamu', $tamu->id_tamu)
+                ->orderByDesc('id_reservasi')
+                ->get();
+        }
+
+        return view('reservasi.riwayat', compact('user', 'tamu', 'riwayat'));
     }
 
     /**
@@ -252,7 +288,6 @@ class ReservasiController extends Controller
                     'status_reservasi'     => 'Confirmed',
                 ]);
                 $reservasi->tgl_pesan = now();
-                // [PERBAIKAN] Isi kolom jumlah_malam pada tabel reservasi
                 if (Schema::hasColumn('reservasi', 'jumlah_malam')) {
                     $reservasi->jumlah_malam = $jumlahMalam;
                 }
@@ -391,7 +426,7 @@ class ReservasiController extends Controller
     }
 
     /**
-     * [PERBAIKAN] Simpan detail_reservasi menyesuaikan kolom yang ada di database
+     * Simpan detail_reservasi menyesuaikan kolom yang ada di database
      */
     private function simpanDetailReservasi(int $idReservasi, $kamars, int $jumlahMalam): void
     {
@@ -405,6 +440,9 @@ class ReservasiController extends Controller
             $detail->id_reservasi = $idReservasi;
             $detail->id_kamar = $kamar->id_kamar;
 
+            if (in_array('harga_saat_pesan', $cols, true)) {
+                $detail->harga_saat_pesan = $hargaMalam;
+            }
             if (in_array('harga_per_malam', $cols, true)) {
                 $detail->harga_per_malam = $hargaMalam;
             }
