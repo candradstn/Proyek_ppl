@@ -5,7 +5,7 @@
 @section('content')
 <div class="card">
     <div class="card-body">
-        <form method="POST" action="{{ route('kamar.store') }}">
+        <form method="POST" action="{{ route('kamar.store') }}" enctype="multipart/form-data">
             @csrf
             @include('master.kamar._form')
 

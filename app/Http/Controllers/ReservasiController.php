@@ -33,7 +33,9 @@ class ReservasiController extends Controller
         $kamars = Kamar::with('tipeKamar')
             ->orderBy('nomor_kamar')
             ->get()
-            ->sortBy(fn ($k) => $k->tipeKamar->harga_per_malam ?? 0)
+            ->sortBy(function ($k) {
+                return $k->tipeKamar->harga_per_malam ?? 0;
+            })
             ->values();
 
         $selectedKamarId = $request->query('kamar');
@@ -52,16 +54,16 @@ class ReservasiController extends Controller
     public function bookingStore(Request $request)
     {
         $request->validate([
-            'nik_ktp'              => 'required|digits:16',
-            'nama_lengkap'         => 'required|string|max:100',
-            'no_hp'                => 'required|string|max:20',
-            'alamat'               => 'nullable|string|max:255',
+            'nik_ktp' => 'required|digits:16',
+            'nama_lengkap' => 'required|string|max:100',
+            'no_hp' => 'required|string|max:20',
+            'alamat' => 'nullable|string|max:255',
             'id_metode_bayar_awal' => 'required|integer|exists:metode_pembayaran,id_metode',
-            'tgl_checkin_rencana'  => 'required|date|after_or_equal:today',
+            'tgl_checkin_rencana' => 'required|date|after_or_equal:today',
             'tgl_checkout_rencana' => 'required|date|after:tgl_checkin_rencana',
-            'kamar_ids'            => 'required|array|min:1',
-            'kamar_ids.*'          => 'integer|exists:kamar,id_kamar',
-            'bukti_bayar'          => 'required|file|mimes:jpg,jpeg,png,pdf|max:2048',
+            'kamar_ids' => 'required|array|min:1',
+            'kamar_ids.*' => 'integer|exists:kamar,id_kamar',
+            'bukti_bayar' => 'required|file|mimes:jpg,jpeg,png,pdf|max:2048',
         ]);
 
         $pathBukti = null;
@@ -92,10 +94,10 @@ class ReservasiController extends Controller
                 $tamu = Tamu::where('nik_ktp', $request->nik_ktp)->first();
 
                 $tamuData = [
-                    'nik_ktp'      => $request->nik_ktp,
+                    'nik_ktp' => $request->nik_ktp,
                     'nama_lengkap' => $request->nama_lengkap,
-                    'no_hp'        => $request->no_hp,
-                    'alamat'       => $request->alamat,
+                    'no_hp' => $request->no_hp,
+                    'alamat' => $request->alamat,
                 ];
                 if (Schema::hasColumn('tamu', 'id_user')) {
                     $tamuData['id_user'] = $user->id;
@@ -124,19 +126,19 @@ class ReservasiController extends Controller
                 $pathBukti = $request->file('bukti_bayar')->store('bukti_bayar', 'public');
 
                 $reservasi = new Reservasi([
-                    'kode_booking'         => $this->generateKodeBooking('ONL'),
-                    'id_tamu'              => $tamu->id_tamu,
-                    'id_channel'           => $channelOnline->id_channel ?? 1,
-                    'id_pegawai'           => null,
-                    'tgl_checkin_rencana'  => $request->tgl_checkin_rencana,
+                    'kode_booking' => $this->generateKodeBooking('ONL'),
+                    'id_tamu' => $tamu->id_tamu,
+                    'id_channel' => $channelOnline->id_channel ?? 1,
+                    'id_pegawai' => null,
+                    'tgl_checkin_rencana' => $request->tgl_checkin_rencana,
                     'tgl_checkout_rencana' => $request->tgl_checkout_rencana,
-                    'total_harga_kamar'    => $totalHarga,
-                    'nominal_bayar_awal'   => $dp,
-                    'sisa_tagihan_kamar'   => $sisa,
+                    'total_harga_kamar' => $totalHarga,
+                    'nominal_bayar_awal' => $dp,
+                    'sisa_tagihan_kamar' => $sisa,
                     'id_metode_bayar_awal' => $request->id_metode_bayar_awal,
-                    'bukti_bayar'          => $pathBukti,
-                    'status_bayar_kamar'   => 'Belum Bayar',
-                    'status_reservasi'     => 'Pending',
+                    'bukti_bayar' => $pathBukti,
+                    'status_bayar_kamar' => 'Belum Bayar',
+                    'status_reservasi' => 'Pending',
                 ]);
                 $reservasi->tgl_pesan = now();
                 if (Schema::hasColumn('reservasi', 'jumlah_malam')) {
@@ -167,7 +169,7 @@ class ReservasiController extends Controller
         $user = Auth::user();
         $tamu = $this->findTamuForUser($user);
 
-        if (!$tamu) {
+        if (! $tamu) {
             abort(404);
         }
 
@@ -211,11 +213,15 @@ class ReservasiController extends Controller
         $kamars = Kamar::with('tipeKamar')
             ->orderBy('nomor_kamar')
             ->get()
-            ->sortBy(fn ($k) => $k->tipeKamar->harga_per_malam ?? 0)
+            ->sortBy(function ($k) {
+                return $k->tipeKamar->harga_per_malam ?? 0;
+            })
             ->values();
 
         $reservasis = Reservasi::with(['tamu', 'channel', 'detailReservasi.kamar'])
-            ->when($statusFilter, fn ($q) => $q->where('status_reservasi', $statusFilter))
+            ->when($statusFilter, function ($q) use ($statusFilter) {
+                return $q->where('status_reservasi', $statusFilter);
+            })
             ->orderByDesc('id_reservasi')
             ->paginate(10)
             ->withQueryString();
@@ -229,12 +235,12 @@ class ReservasiController extends Controller
     public function walkInStore(Request $request)
     {
         $request->validate([
-            'id_tamu'              => 'required|integer|exists:tamu,id_tamu',
-            'tgl_checkin_rencana'  => 'required|date|after_or_equal:today',
+            'id_tamu' => 'required|integer|exists:tamu,id_tamu',
+            'tgl_checkin_rencana' => 'required|date|after_or_equal:today',
             'tgl_checkout_rencana' => 'required|date|after:tgl_checkin_rencana',
             'id_metode_bayar_awal' => 'required|integer|exists:metode_pembayaran,id_metode',
-            'kamar_ids'            => 'required|array|min:1',
-            'kamar_ids.*'          => 'integer|exists:kamar,id_kamar',
+            'kamar_ids' => 'required|array|min:1',
+            'kamar_ids.*' => 'integer|exists:kamar,id_kamar',
         ]);
 
         try {
@@ -273,19 +279,19 @@ class ReservasiController extends Controller
                 }
 
                 $reservasi = new Reservasi([
-                    'kode_booking'         => $this->generateKodeBooking('WLK'),
-                    'id_tamu'              => $request->id_tamu,
-                    'id_channel'           => $channelWalkIn->id_channel ?? 2,
-                    'id_pegawai'           => Auth::id(),
-                    'tgl_checkin_rencana'  => $request->tgl_checkin_rencana,
+                    'kode_booking' => $this->generateKodeBooking('WLK'),
+                    'id_tamu' => $request->id_tamu,
+                    'id_channel' => $channelWalkIn->id_channel ?? 2,
+                    'id_pegawai' => Auth::id(),
+                    'tgl_checkin_rencana' => $request->tgl_checkin_rencana,
                     'tgl_checkout_rencana' => $request->tgl_checkout_rencana,
-                    'total_harga_kamar'    => $totalHarga,
-                    'nominal_bayar_awal'   => $totalHarga,
-                    'sisa_tagihan_kamar'   => 0,
+                    'total_harga_kamar' => $totalHarga,
+                    'nominal_bayar_awal' => $totalHarga,
+                    'sisa_tagihan_kamar' => 0,
                     'id_metode_bayar_awal' => $request->id_metode_bayar_awal,
-                    'bukti_bayar'          => null,
-                    'status_bayar_kamar'   => 'Lunas',
-                    'status_reservasi'     => 'Confirmed',
+                    'bukti_bayar' => null,
+                    'status_bayar_kamar' => 'Lunas',
+                    'status_reservasi' => 'Confirmed',
                 ]);
                 $reservasi->tgl_pesan = now();
                 if (Schema::hasColumn('reservasi', 'jumlah_malam')) {
@@ -332,7 +338,7 @@ class ReservasiController extends Controller
 
                 if ($request->keputusan === 'tolak') {
                     $reservasi->update([
-                        'id_pegawai'       => Auth::id(),
+                        'id_pegawai' => Auth::id(),
                         'status_reservasi' => 'Batal',
                     ]);
 
@@ -358,9 +364,9 @@ class ReservasiController extends Controller
                 }
 
                 $reservasi->update([
-                    'id_pegawai'         => Auth::id(),
+                    'id_pegawai' => Auth::id(),
                     'status_bayar_kamar' => 'DP Lunas',
-                    'status_reservasi'   => 'Confirmed',
+                    'status_reservasi' => 'Confirmed',
                 ]);
 
                 return "Reservasi {$reservasi->kode_booking} berhasil diverifikasi (Confirmed).";
@@ -377,10 +383,10 @@ class ReservasiController extends Controller
      */
     public function cekKamarTersedia(Request $request)
     {
-        $checkIn  = $request->query('checkin');
+        $checkIn = $request->query('checkin');
         $checkOut = $request->query('checkout');
 
-        if (!$checkIn || !$checkOut || $checkOut <= $checkIn) {
+        if (! $checkIn || ! $checkOut || $checkOut <= $checkIn) {
             return response()->json(['tidak_tersedia' => []]);
         }
 
@@ -405,14 +411,16 @@ class ReservasiController extends Controller
             $sibukHariIni = Kamar::whereIn('status_kamar', ['Terisi', 'Kotor'])
                 ->get(['id_kamar', 'status_kamar']);
             foreach ($sibukHariIni as $k) {
-                $alasan[$k->id_kamar] = 'Sedang ' . $k->status_kamar . ' hari ini';
+                $alasan[$k->id_kamar] = 'Sedang '.$k->status_kamar.' hari ini';
             }
         }
 
         $bentrokIds = DB::table('detail_reservasi')
             ->join('reservasi', 'reservasi.id_reservasi', '=', 'detail_reservasi.id_reservasi')
             ->whereIn('reservasi.status_reservasi', ['Pending', 'Confirmed', 'Checked-In'])
-            ->when($excludeReservasiId, fn ($q) => $q->where('reservasi.id_reservasi', '!=', $excludeReservasiId))
+            ->when($excludeReservasiId, function ($q) use ($excludeReservasiId) {
+                return $q->where('reservasi.id_reservasi', '!=', $excludeReservasiId);
+            })
             ->where('reservasi.tgl_checkin_rencana', '<', $checkOut)
             ->where('reservasi.tgl_checkout_rencana', '>', $checkIn)
             ->pluck('detail_reservasi.id_kamar')
@@ -436,7 +444,7 @@ class ReservasiController extends Controller
             $hargaMalam = (int) ($kamar->tipeKamar->harga_per_malam ?? 0);
             $subtotal = $hargaMalam * $jumlahMalam;
 
-            $detail = new DetailReservasi();
+            $detail = new DetailReservasi;
             $detail->id_reservasi = $idReservasi;
             $detail->id_kamar = $kamar->id_kamar;
 
@@ -471,7 +479,7 @@ class ReservasiController extends Controller
      */
     private function findTamuForUser($user): ?Tamu
     {
-        if (!$user) {
+        if (! $user) {
             return null;
         }
 
@@ -498,7 +506,7 @@ class ReservasiController extends Controller
     private function generateKodeBooking(string $prefix): string
     {
         do {
-            $kode = $prefix . '-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4));
+            $kode = $prefix.'-'.now()->format('Ymd').'-'.strtoupper(Str::random(4));
         } while (Reservasi::where('kode_booking', $kode)->exists());
 
         return $kode;

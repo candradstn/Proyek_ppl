@@ -11,7 +11,7 @@
                     <p class="mb-3">
                         Lihat tipe kamar, fasilitas, kapasitas, dan harga sebelum memesan.
                     </p>
-                    <div class="card card-outline card-primary mb-4">
+                    <div class="card card-outline card-primary mb-0">
     <div class="card-body">
         <h2 class="h5 mb-3">Cari Kamar</h2>
 
@@ -52,9 +52,6 @@
 </form>
                     </div>
                 </div>
-                    <a href="#daftar-kamar" class="btn btn-light">
-                        Lihat Kamar Tersedia
-                    </a>
                 </div>
 
                 <div class="col-md-4 text-md-end mt-3 mt-md-0">
@@ -77,42 +74,24 @@
         @forelse ($kamarKosong as $kamar)
             @php
                 $tipe = $kamar->tipeKamar;
-                $namaFoto = $tipe
-                    ? strtolower(str_replace(' ', '-', $tipe->nama_tipe))
-                    : 'default';
-                if ($kamar->nomor_kamar == '101') {
-                    $namaFoto = 'kamar-101';
-                } elseif ($kamar->nomor_kamar == '102') {
-                    $namaFoto = 'kamar-102';
-                } elseif ($kamar->nomor_kamar == '201') {
-                    $namaFoto = 'kamar-201';
-                } elseif ($kamar->nomor_kamar == '202') {
-                    $namaFoto = 'kamar-202';
-                } elseif ($kamar->nomor_kamar == '301') {
-                    $namaFoto = 'kamar-301';
-                } elseif ($kamar->nomor_kamar == '401') {
-                    $namaFoto = 'kamar-401';
+
+                if ($kamar->foto) {
+                    $urlFoto = asset('storage/' . $kamar->foto);
+                } else {
+                    $urlFoto = asset('images/kamar/standart.jpg');
                 }
-                $pathFoto = public_path('images/kamar/' . $namaFoto . '.jpg');
-                $fotoAda = file_exists($pathFoto) && filesize($pathFoto) > 0;
             @endphp
 
             <div class="col-md-6 col-lg-4 mb-3">
                 <div class="card h-100">
                     <a href="{{ route('kamar.detail', $kamar->id_kamar) }}" class="text-decoration-none">
-                        @if ($fotoAda)
-                            <img
-                                src="{{ asset('images/kamar/' . $namaFoto . '.jpg') }}"
-                                class="card-img-top"
-                                alt="Foto kamar {{ $kamar->nomor_kamar }}"
-                                style="height: 210px; object-fit: cover;"
-                            >
-                        @else
-                            <div class="d-flex align-items-center justify-content-center bg-secondary text-white"
-                                 style="height: 210px;">
-                                Foto kamar {{ $kamar->nomor_kamar }} belum tersedia
-                            </div>
-                        @endif
+                        <img
+    src="{{ $urlFoto }}"
+    class="card-img-top"
+    alt="Foto kamar {{ $kamar->nomor_kamar }}"
+    style="height: 210px; object-fit: cover;"
+    onerror="this.onerror=null; this.src='{{ asset('images/kamar/standart.jpg') }}';"
+>
                     </a>
 
                     <div class="card-body">

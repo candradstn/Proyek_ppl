@@ -30,7 +30,7 @@ class KatalogController extends Controller
             });
         }
 
-        $kamarKosong = $queryKamar->get();
+        $kamarKosong = $queryKamar->orderBy('nomor_kamar')->get();
         $tipeKamars = TipeKamar::orderBy('nama_tipe')->get();
 
         return view('welcome', compact('kamarKosong', 'tipeKamars'));

@@ -65,7 +65,9 @@
                     @error('kamar_ids') <div class="text-danger small mb-2">{{ $message }}</div> @enderror
 
                     @php
-                        $kamarsByTipe = $kamars->groupBy(fn ($k) => $k->tipeKamar->nama_tipe ?? 'Lainnya');
+                        $kamarsByTipe = $kamars->groupBy(function ($k) {
+                            return $k->tipeKamar->nama_tipe ?? 'Lainnya';
+                        });
                     @endphp
 
                     @forelse ($kamarsByTipe as $namaTipe => $listKamar)
@@ -155,14 +157,19 @@
                     <tbody>
                         @forelse ($reservasis as $r)
                             @php
-                                $badgeClass = match ($r->status_reservasi) {
-                                    'Pending'    => 'bg-warning text-dark',
-                                    'Confirmed'  => 'bg-primary',
-                                    'Checked-In' => 'bg-info text-dark',
-                                    'Selesai'    => 'bg-success',
-                                    'Batal'      => 'bg-danger',
-                                    default      => 'bg-secondary',
-                                };
+                                if ($r->status_reservasi === 'Pending') {
+                                    $badgeClass = 'bg-warning text-dark';
+                                } elseif ($r->status_reservasi === 'Confirmed') {
+                                    $badgeClass = 'bg-primary';
+                                } elseif ($r->status_reservasi === 'Checked-In') {
+                                    $badgeClass = 'bg-info text-dark';
+                                } elseif ($r->status_reservasi === 'Selesai') {
+                                    $badgeClass = 'bg-success';
+                                } elseif ($r->status_reservasi === 'Batal') {
+                                    $badgeClass = 'bg-danger';
+                                } else {
+                                    $badgeClass = 'bg-secondary';
+                                }
                             @endphp
                             <tr>
                                 <td><strong>{{ $r->kode_booking }}</strong></td>

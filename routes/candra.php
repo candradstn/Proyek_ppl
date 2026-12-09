@@ -1,10 +1,10 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\TipeKamarController;
-use App\Http\Controllers\TamuController;
-use App\Http\Controllers\ReservasiController;
 use App\Http\Controllers\CheckInController;
+use App\Http\Controllers\ReservasiController;
+use App\Http\Controllers\TamuController;
+use App\Http\Controllers\TipeKamarController;
+use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'role:tamu'])->group(function () {
     Route::get('/booking', [ReservasiController::class, 'bookingIndex'])->name('booking.index');
@@ -13,7 +13,7 @@ Route::middleware(['auth', 'role:tamu'])->group(function () {
     Route::get('/reservasi-saya', [ReservasiController::class, 'riwayatSaya'])->name('reservasi.saya');
 });
 
-Route::middleware(['auth', 'role:resepsionis'])->group(function () {
+Route::middleware(['auth', 'role:admin,resepsionis'])->group(function () {
     Route::resource('tipe-kamar', TipeKamarController::class)
         ->except(['show'])
         ->parameters(['tipe-kamar' => 'id']);
@@ -21,7 +21,9 @@ Route::middleware(['auth', 'role:resepsionis'])->group(function () {
     Route::resource('tamu', TamuController::class)
         ->except(['show'])
         ->parameters(['tamu' => 'id']);
+});
 
+Route::middleware(['auth', 'role:resepsionis'])->group(function () {
     Route::get('/reservasi', [ReservasiController::class, 'index'])->name('reservasi.index');
     Route::post('/reservasi/walk-in', [ReservasiController::class, 'walkInStore'])->name('reservasi.walkin.store');
     Route::patch('/reservasi/{id}/verifikasi', [ReservasiController::class, 'verifikasi'])->name('reservasi.verifikasi');

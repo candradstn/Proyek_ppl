@@ -5,25 +5,12 @@
 @section('content')
     @php
         $tipe = $kamar->tipeKamar;
-        $namaFoto = $tipe
-            ? strtolower(str_replace(' ', '-', $tipe->nama_tipe))
-            : 'default';
-        if ($kamar->nomor_kamar == '101') {
-            $namaFoto = 'kamar-101';
-        } elseif ($kamar->nomor_kamar == '102') {
-            $namaFoto = 'kamar-102';
-        } elseif ($kamar->nomor_kamar == '201') {
-            $namaFoto = 'kamar-201';
-        } elseif ($kamar->nomor_kamar == '202') {
-            $namaFoto = 'kamar-202';
-        } elseif ($kamar->nomor_kamar == '301') {
-            $namaFoto = 'kamar-301';
-        } elseif ($kamar->nomor_kamar == '401') {
-            $namaFoto = 'kamar-401';
+
+        if ($kamar->foto) {
+            $urlFotoUtama = asset('storage/' . $kamar->foto);
+        } else {
+            $urlFotoUtama = asset('images/kamar/standart.jpg');
         }
-        $fotoUtama = $namaFoto . '.jpg';
-        $pathFotoUtama = public_path('images/kamar/' . $fotoUtama);
-        $fotoUtamaAda = file_exists($pathFotoUtama) && filesize($pathFotoUtama) > 0;
     @endphp
 
     <p>
@@ -35,44 +22,36 @@
         <div class="col-12 mb-3">
             <div class="row g-2 mb-3">
                 <div class="col-lg-7">
-                    @if ($fotoUtamaAda)
-                        <img
-                            src="{{ asset('images/kamar/' . $fotoUtama) }}"
-                            class="img-fluid w-100 rounded"
-                            alt="Foto utama kamar {{ $kamar->nomor_kamar }}"
-                            style="height: 420px; object-fit: cover;"
-                        >
-                    @else
-                        <div class="d-flex align-items-center justify-content-center bg-light text-muted border rounded text-center"
-                             style="height: 420px;">
-                            Foto utama kamar belum tersedia
-                        </div>
-                    @endif
+                    <img
+    src="{{ $urlFotoUtama }}"
+    class="img-fluid w-100 rounded"
+    alt="Foto utama kamar {{ $kamar->nomor_kamar }}"
+    style="height: 420px; object-fit: cover;"
+    onerror="this.onerror=null; this.src='{{ asset('images/kamar/standart.jpg') }}';"
+>
                 </div>
 
                 <div class="col-lg-5">
                     <div class="row g-2">
                         @for ($nomorFoto = 2; $nomorFoto <= 5; $nomorFoto++)
                             @php
-                                $namaFotoTambahan = $namaFoto . '-' . $nomorFoto . '.jpg';
-                                $pathFotoTambahan = public_path('images/kamar/' . $namaFotoTambahan);
-                                $fotoTambahanAda = file_exists($pathFotoTambahan) && filesize($pathFotoTambahan) > 0;
+                                $kolomFoto = 'foto_' . $nomorFoto;
+
+                                if ($kamar->$kolomFoto) {
+                                    $urlFotoTambahan = asset('storage/' . $kamar->$kolomFoto);
+                                } else {
+                                    $urlFotoTambahan = asset('images/kamar/standart.jpg');
+                                }
                             @endphp
 
                             <div class="col-6">
-                                @if ($fotoTambahanAda)
-                                    <img
-                                        src="{{ asset('images/kamar/' . $namaFotoTambahan) }}"
-                                        class="img-fluid w-100 rounded"
-                                        alt="Foto {{ $nomorFoto }} kamar {{ $kamar->nomor_kamar }}"
-                                        style="height: 206px; object-fit: cover;"
-                                    >
-                                @else
-                                    <div class="d-flex align-items-center justify-content-center bg-light text-muted border rounded text-center"
-                                         style="height: 206px;">
-                                        Foto {{ $nomorFoto }} belum tersedia
-                                    </div>
-                                @endif
+                                <img
+                                    src="{{ $urlFotoTambahan }}"
+                                    class="img-fluid w-100 rounded"
+                                    alt="Foto {{ $nomorFoto }} kamar {{ $kamar->nomor_kamar }}"
+                                    style="height: 206px; object-fit: cover;"
+                                    onerror="this.onerror=null; this.src='{{ asset('images/kamar/standart.jpg') }}';"
+                                >
                             </div>
                         @endfor
                     </div>
