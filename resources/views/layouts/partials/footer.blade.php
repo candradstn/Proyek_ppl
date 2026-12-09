@@ -1,4 +1,4 @@
 <footer class="app-footer">
-    <strong>Sistem Reservasi Hotel</strong>
+    <strong>Sistem Reservasi HotelCalifornia</strong>
     &copy; {{ date('Y') }}
 </footer>

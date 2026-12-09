@@ -1,13 +1,13 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\JenisDendaController;
 use App\Http\Controllers\ChannelReservasiController;
 use App\Http\Controllers\CleaningKamarController;
+use App\Http\Controllers\JenisDendaController;
 use App\Http\Controllers\LaporanController;
+use Illuminate\Support\Facades\Route;
 
-// Khusus Resepsionis (M5, M6, dan Laporan)
-Route::middleware(['auth', 'role:resepsionis'])->group(function () {
+// Data Master Jenis Denda & Channel Reservasi (Admin & Resepsionis)
+Route::middleware(['auth', 'role:admin,resepsionis'])->group(function () {
     Route::resource('jenis-denda', JenisDendaController::class)
         ->except(['show'])
         ->parameters(['jenis-denda' => 'id']);
@@ -15,7 +15,10 @@ Route::middleware(['auth', 'role:resepsionis'])->group(function () {
     Route::resource('channel-reservasi', ChannelReservasiController::class)
         ->except(['show'])
         ->parameters(['channel-reservasi' => 'id']);
+});
 
+// Khusus Resepsionis (Laporan)
+Route::middleware(['auth', 'role:resepsionis'])->group(function () {
     Route::get('/laporan', [LaporanController::class, 'index'])
         ->name('laporan.index');
 });

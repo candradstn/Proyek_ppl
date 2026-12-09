@@ -33,12 +33,15 @@
                 <tbody>
                     @forelse ($riwayat as $r)
                         @php
-                            $badgeClass = match ($r->status_reservasi) {
-                                'Confirmed' => 'bg-success',
-                                'Pending'   => 'bg-warning text-dark',
-                                'Batal'     => 'bg-danger',
-                                default     => 'bg-secondary',
-                            };
+                            if ($r->status_reservasi === 'Confirmed') {
+                                $badgeClass = 'bg-success';
+                            } elseif ($r->status_reservasi === 'Pending') {
+                                $badgeClass = 'bg-warning text-dark';
+                            } elseif ($r->status_reservasi === 'Batal') {
+                                $badgeClass = 'bg-danger';
+                            } else {
+                                $badgeClass = 'bg-secondary';
+                            }
                         @endphp
                         <tr>
                             <td><strong>{{ $r->kode_booking }}</strong></td>

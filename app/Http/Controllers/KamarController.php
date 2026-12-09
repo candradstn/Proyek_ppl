@@ -1,9 +1,11 @@
 <?php
 
 namespace App\Http\Controllers;
+
 use App\Models\Kamar;
 use App\Models\TipeKamar;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class KamarController extends Controller
 {
@@ -24,7 +26,6 @@ class KamarController extends Controller
             ->withQueryString();
 
         return view('master.kamar.index', compact('data', 'search'));
-
     }
 
     /**
@@ -32,10 +33,9 @@ class KamarController extends Controller
      */
     public function create()
     {
-         $tipeKamars = TipeKamar::orderBy('nama_tipe')->get();
+        $tipeKamars = TipeKamar::orderBy('nama_tipe')->get();
 
         return view('master.kamar.create', compact('tipeKamars'));
-
     }
 
     /**
@@ -43,12 +43,8 @@ class KamarController extends Controller
      */
     public function store(Request $request)
     {
-        $data = $request->validate([
-            'id_tipe' => 'required|exists:tipe_kamar,id_tipe',
-            'nomor_kamar' => 'required|string|max:10|unique:kamar,nomor_kamar',
-            'lantai' => 'required|integer|min:1|max:255',
-            'status_kamar' => 'required|in:Tersedia,Dipesan,Terisi,Kotor,Sedang Dibersihkan',
-        ]);
+        $data = $this->validateKamar($request);
+        $data = $this->prosesUploadFoto($request, $data);
 
         Kamar::create($data);
 
@@ -62,10 +58,10 @@ class KamarController extends Controller
     public function show(string $id)
     {
         $kamar = Kamar::with('tipeKamar')
-        ->where('status_kamar', 'Tersedia')
-        ->findOrFail($id);
+            ->where('status_kamar', 'Tersedia')
+            ->findOrFail($id);
 
-    return view('katalog.detail', compact('kamar'));
+        return view('katalog.detail', compact('kamar'));
     }
 
     /**
@@ -77,7 +73,6 @@ class KamarController extends Controller
         $tipeKamars = TipeKamar::orderBy('nama_tipe')->get();
 
         return view('master.kamar.edit', compact('kamar', 'tipeKamars'));
-
     }
 
     /**
@@ -85,15 +80,10 @@ class KamarController extends Controller
      */
     public function update(Request $request, string $id)
     {
-         $kamar = Kamar::findOrFail($id);
+        $kamar = Kamar::findOrFail($id);
 
-        $data = $request->validate([
-            'id_tipe' => 'required|exists:tipe_kamar,id_tipe',
-            'nomor_kamar' => 'required|string|max:10|unique:kamar,nomor_kamar,'
-                . $id . ',id_kamar',
-            'lantai' => 'required|integer|min:1|max:255',
-            'status_kamar' => 'required|in:Tersedia,Dipesan,Terisi,Kotor,Sedang Dibersihkan',
-        ]);
+        $data = $this->validateKamar($request, $id);
+        $data = $this->prosesUploadFoto($request, $data, $kamar);
 
         $kamar->update($data);
 
@@ -102,7 +92,7 @@ class KamarController extends Controller
     }
 
     /**
-     * Remove the specified resource from storage.p
+     * Remove the specified resource from storage.
      */
     public function destroy(string $id)
     {
@@ -119,8 +109,83 @@ class KamarController extends Controller
 
         $kamar->delete();
 
+        foreach ($this->daftarKolomFoto() as $kolom) {
+            if ($kamar->$kolom && Storage::disk('public')->exists($kamar->$kolom)) {
+                Storage::disk('public')->delete($kamar->$kolom);
+            }
+        }
+
         return redirect()->route('kamar.index')
             ->with('success', 'Data kamar berhasil dihapus.');
+    }
 
+    /**
+     * Daftar kolom foto kamar (Foto 1 sampai Foto 5).
+     */
+    private function daftarKolomFoto(): array
+    {
+        return ['foto', 'foto_2', 'foto_3', 'foto_4', 'foto_5'];
+    }
+
+    /**
+     * Validasi input form tambah dan ubah kamar beserta 5 slot foto opsional.
+     */
+    private function validateKamar(Request $request, ?string $id = null): array
+    {
+        $uniqueNomor = 'required|string|max:10|unique:kamar,nomor_kamar';
+        if ($id !== null) {
+            $uniqueNomor = $uniqueNomor.','.$id.',id_kamar';
+        }
+
+        $rules = [
+            'id_tipe' => 'required|exists:tipe_kamar,id_tipe',
+            'nomor_kamar' => $uniqueNomor,
+            'lantai' => 'required|integer|min:1|max:255',
+            'status_kamar' => 'required|in:Tersedia,Dipesan,Terisi,Kotor,Sedang Dibersihkan',
+        ];
+
+        $messages = [
+            'id_tipe.required' => 'Tipe kamar wajib dipilih.',
+            'id_tipe.exists' => 'Tipe kamar yang dipilih tidak valid.',
+            'nomor_kamar.required' => 'Nomor kamar wajib diisi.',
+            'nomor_kamar.max' => 'Nomor kamar maksimal 10 karakter.',
+            'nomor_kamar.unique' => 'Nomor kamar sudah terdaftar.',
+            'lantai.required' => 'Lantai kamar wajib diisi.',
+            'lantai.integer' => 'Lantai kamar harus berupa angka.',
+            'lantai.min' => 'Lantai kamar minimal 1.',
+            'lantai.max' => 'Lantai kamar maksimal 255.',
+            'status_kamar.required' => 'Status kamar wajib dipilih.',
+            'status_kamar.in' => 'Status kamar yang dipilih tidak valid.',
+        ];
+
+        foreach ($this->daftarKolomFoto() as $index => $kolom) {
+            $nomor = $index + 1;
+            $rules[$kolom] = 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048';
+            $messages[$kolom.'.image'] = 'Foto '.$nomor.' harus berupa gambar.';
+            $messages[$kolom.'.mimes'] = 'Foto '.$nomor.' harus berformat JPG, JPEG, PNG, atau WEBP.';
+            $messages[$kolom.'.max'] = 'Ukuran Foto '.$nomor.' maksimal 2 MB.';
+        }
+
+        return $request->validate($rules, $messages);
+    }
+
+    /**
+     * Simpan file foto baru ke storage public dan hapus foto lama saat diperbarui.
+     */
+    private function prosesUploadFoto(Request $request, array $data, ?Kamar $kamar = null): array
+    {
+        foreach ($this->daftarKolomFoto() as $kolom) {
+            unset($data[$kolom]);
+
+            if ($request->hasFile($kolom)) {
+                if ($kamar && $kamar->$kolom && Storage::disk('public')->exists($kamar->$kolom)) {
+                    Storage::disk('public')->delete($kamar->$kolom);
+                }
+
+                $data[$kolom] = $request->file($kolom)->store('kamar', 'public');
+            }
+        }
+
+        return $data;
     }
 }

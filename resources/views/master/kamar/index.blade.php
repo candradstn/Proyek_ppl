@@ -29,6 +29,7 @@
         <table class="table table-striped align-middle mb-0">
             <thead>
                 <tr>
+                    <th>Foto</th>
                     <th>Nomor</th>
                     <th>Tipe</th>
                     <th>Lantai</th>
@@ -38,7 +39,21 @@
             </thead>
             <tbody>
                 @forelse ($data as $kamar)
+                    @php
+                        if ($kamar->foto) {
+                            $urlThumb = asset('storage/' . $kamar->foto);
+                        } else {
+                            $urlThumb = asset('images/kamar/standart.jpg');
+                        }
+                    @endphp
                     <tr>
+                        <td>
+                            <img src="{{ $urlThumb }}"
+                                 alt="Foto kamar {{ $kamar->nomor_kamar }}"
+                                 class="rounded border"
+                                 style="width: 64px; height: 44px; object-fit: cover;"
+                                 onerror="this.onerror=null; this.src='{{ asset('images/kamar/standart.jpg') }}';">
+                        </td>
                         <td>{{ $kamar->nomor_kamar }}</td>
                         <td>{{ $kamar->tipeKamar->nama_tipe ?? '-' }}</td>
                         <td>{{ $kamar->lantai }}</td>
@@ -61,7 +76,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" class="text-center">
+                        <td colspan="6" class="text-center">
                             Data kamar tidak ditemukan.
                         </td>
                     </tr>

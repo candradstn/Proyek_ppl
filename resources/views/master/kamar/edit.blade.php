@@ -5,7 +5,7 @@
 @section('content')
 <div class="card">
     <div class="card-body">
-        <form method="POST" action="{{ route('kamar.update', $kamar->id_kamar) }}">
+        <form method="POST" action="{{ route('kamar.update', $kamar->id_kamar) }}" enctype="multipart/form-data">
             @csrf
             @method('PUT')
             @include('master.kamar._form')

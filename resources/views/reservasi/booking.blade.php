@@ -6,7 +6,9 @@
 @php
     $defaultKamarIds = $selectedKamarId ? [(int) $selectedKamarId] : [];
     $checkedKamarIds = array_map('intval', old('kamar_ids', $defaultKamarIds));
-    $kamarPerTipe = $kamars->groupBy(fn ($k) => $k->tipeKamar->nama_tipe ?? 'Lainnya');
+    $kamarPerTipe = $kamars->groupBy(function ($k) {
+        return $k->tipeKamar->nama_tipe ?? 'Lainnya';
+    });
 @endphp
 
 <div class="row justify-content-center">

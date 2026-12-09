@@ -1,90 +1,61 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard Resepsionis')
+@section('title', 'Dashboard Admin' )
 
 @section('content')
-    <div class="card mb-3">
-        <div class="card-body">
-            <h4 class="mb-1">Selamat datang, {{ auth()->user()->name ?? 'Resepsionis' }}</h4>
-            <p class="text-body-secondary mb-0">
-                Pantau kegiatan Front Office dan buka menu operasional dari sini.
-            </p>
-        </div>
-    </div>
-
-    <div class="row g-3 mb-3">
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="small-box text-bg-primary">
-                <div class="inner">
-                    <h3>{{ $reservasiAktif }}</h3>
-                    <p>Reservasi Aktif</p>
-                </div>
-                <i class="small-box-icon bi bi-calendar-check"></i>
+    @if (session('user_role') === 'admin')
+        <div class="card mb-3">
+            <div class="card-body">
+                <h4 class="mb-1">Selamat datang, {{ auth()->user()->name ?? 'Admin' }}</h4>
+                <p class="text-body-secondary mb-0">
+                    Kelola seluruh Data Master Hotel dari dashboard ini atau melalui menu di sidebar.
+                </p>
             </div>
         </div>
 
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="small-box text-bg-success">
-                <div class="inner">
-                    <h3>{{ $checkOutHariIni }}</h3>
-                    <p>Check-Out Hari Ini</p>
-                </div>
-                <i class="small-box-icon bi bi-box-arrow-right"></i>
+        <div class="row">
+            <div class="col-md-4">
+                <x-card judul="Tipe Kamar">
+                    <h2>{{ $totalTipeKamar }}</h2>
+                    <a href="{{ route('tipe-kamar.index') }}" class="text-decoration-none">Kelola Data</a>
+                </x-card>
             </div>
-        </div>
 
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="small-box text-bg-warning">
-                <div class="inner">
-                    <h3>{{ $folioAktif }}</h3>
-                    <p>Folio Aktif</p>
-                </div>
-                <i class="small-box-icon bi bi-receipt"></i>
+            <div class="col-md-4">
+                <x-card judul="Kamar">
+                    <h2>{{ $totalKamar }}</h2>
+                    <a href="{{ route('kamar.index') }}" class="text-decoration-none">Kelola Data</a>
+                </x-card>
             </div>
-        </div>
 
-        <div class="col-12 col-sm-6 col-xl-3">
-            <div class="small-box text-bg-info">
-                <div class="inner">
-                    <h3>{{ $kamarPerluDibersihkan }}</h3>
-                    <p>Kamar Perlu Dibersihkan</p>
-                </div>
-                <i class="small-box-icon bi bi-stars"></i>
+            <div class="col-md-4">
+                <x-card judul="Tamu">
+                    <h2>{{ $totalTamu }}</h2>
+                    <a href="{{ route('tamu.index') }}" class="text-decoration-none">Kelola Data</a>
+                </x-card>
             </div>
-        </div>
-    </div>
 
-    <div class="row g-3">
-        <div class="col-12 col-lg-6">
-            <div class="card h-100">
-                <div class="card-header">
-                    <h3 class="card-title">Folio dan Denda</h3>
-                </div>
-                <div class="card-body">
-                    <p class="text-body-secondary">
-                        Lihat folio tamu dan catatan pelanggaran untuk proses pelayanan.
-                    </p>
-                    <a href="{{ route('folio.index') }}" class="btn btn-outline-primary">
-                        <i class="bi bi-receipt me-1"></i> Buka Folio
-                    </a>
-                </div>
+            <div class="col-md-4">
+                <x-card judul="Metode Pembayaran">
+                    <h2>{{ $totalMetodePembayaran }}</h2>
+                    <a href="{{ route('metode-pembayaran.index') }}" class="text-decoration-none">Kelola Data</a>
+                </x-card>
             </div>
-        </div>
 
-        <div class="col-12 col-lg-6">
-            <div class="card h-100">
-                <div class="card-header">
-                    <h3 class="card-title">Cleaning Kamar</h3>
-                </div>
-                <div class="card-body">
-                    <p class="text-body-secondary">
-                        Lihat daftar kamar yang perlu dibersihkan dan status pengerjaannya.
-                    </p>
-                    <a href="{{ route('cleaning.index') }}" class="btn btn-outline-primary">
-                        <i class="bi bi-stars me-1"></i> Buka Cleaning
-                    </a>
-                </div>
+            <div class="col-md-4">
+                <x-card judul="Channel Reservasi">
+                    <h2>{{ $totalChannelReservasi }}</h2>
+                    <a href="{{ route('channel-reservasi.index') }}" class="text-decoration-none">Kelola Data</a>
+                </x-card>
+            </div>
+
+            <div class="col-md-4">
+                <x-card judul="Jenis Denda">
+                    <h2>{{ $totalJenisDenda }}</h2>
+                    <a href="{{ route('jenis-denda.index') }}" class="text-decoration-none">Kelola Data</a>
+                </x-card>
             </div>
         </div>
-    </div>
+        @else
+    @endif
 @endsection
