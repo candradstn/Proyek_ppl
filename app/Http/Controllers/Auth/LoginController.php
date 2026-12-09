@@ -46,7 +46,7 @@ class LoginController extends Controller
 
             if ($namaRole === 'tamu') {
                 $tujuan = Route::has('katalog') ? route('katalog') : route('booking.index');
-                return redirect()->to($tujuan)
+                return redirect()->intended($tujuan)
                     ->with('success', 'Login berhasil! Selamat datang.');
             }
 

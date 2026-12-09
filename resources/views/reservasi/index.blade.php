@@ -196,20 +196,9 @@
                                 <td><span class="badge {{ $badgeClass }}">{{ $r->status_reservasi }}</span></td>
                                 <td>
                                     @if ($r->status_reservasi === 'Pending')
-                                        <form method="POST" action="{{ route('reservasi.verifikasi', $r->id_reservasi) }}" class="d-inline">
-                                            @csrf
-                                            @method('PATCH')
-                                            <input type="hidden" name="keputusan" value="setujui">
-                                            <button type="submit" class="btn btn-success btn-sm">Setujui</button>
-                                        </form>
-                                        <form method="POST" action="{{ route('reservasi.verifikasi', $r->id_reservasi) }}" class="d-inline">
-                                            @csrf
-                                            @method('PATCH')
-                                            <input type="hidden" name="keputusan" value="tolak">
-                                            <button type="submit" class="btn btn-danger btn-sm">Tolak</button>
-                                        </form>
+                                        <span class="text-muted small fst-italic">Menunggu pembayaran DP tamu</span>
                                     @else
-                                        <span class="text-body-secondary small">-</span>
+                                        <span class="text-muted">-</span>
                                     @endif
                                 </td>
                             </tr>

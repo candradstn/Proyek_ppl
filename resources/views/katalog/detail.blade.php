@@ -100,8 +100,7 @@
                         </div>
 
                         <div class="col-md-4">
-                            <a href="{{ route('booking.index', ['kamar' => $kamar->id_kamar]) }}"
-                               class="btn btn-primary w-100">
+                            <a href="{{ route('booking.index', ['kamar' => $kamar->id_kamar]) }}" class="btn btn-primary w-100">
                                 Pesan Sekarang
                             </a>
                         </div>
