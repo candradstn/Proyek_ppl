@@ -7,6 +7,7 @@ use App\Models\UserRole;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
 
 class LoginController extends Controller
 {
@@ -23,7 +24,7 @@ class LoginController extends Controller
     public function login(Request $request)
     {
         $cred = $request->validate([
-            'email' => 'required|email',
+            'email'    => 'required|email',
             'password' => 'required',
         ]);
 
@@ -31,20 +32,27 @@ class LoginController extends Controller
             $request->session()->regenerate();
 
             $userRole = UserRole::with('role')->where('user_id', Auth::id())->first();
-            $namaRole = $userRole?->role?->nama_role;
+            $namaRole = strtolower(trim($userRole?->role?->nama_role ?? ''));
 
             session([
                 'user_role_id' => $userRole?->role_id,
-                'user_role' => $namaRole,
+                'user_role'    => $namaRole,
             ]);
 
+            if ($namaRole === 'resepsionis') {
+                return redirect()->route('reservasi.index')
+                    ->with('success', 'Login berhasil!');
+            }
+
             if ($namaRole === 'tamu') {
-                return redirect()->intended(route('katalog'))
+                $tujuan = Route::has('katalog') ? route('katalog') : route('booking.index');
+                return redirect()->to($tujuan)
                     ->with('success', 'Login berhasil! Selamat datang.');
             }
 
             if ($namaRole === 'housekeeper') {
-                return redirect('/cleaning')->with('success', 'Login berhasil!');
+                return redirect('/cleaning')
+                    ->with('success', 'Login berhasil!');
             }
 
             return redirect()->intended('/dashboard')

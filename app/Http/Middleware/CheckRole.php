@@ -20,14 +20,18 @@ class CheckRole
 
         if (!$role) {
             $ur   = UserRole::with('role')->where('user_id', Auth::id())->first();
-            $role = $ur?->role?->nama_role;
+            $role = strtolower(trim($ur?->role?->nama_role ?? ''));
             session([
                 'user_role_id' => $ur?->role_id,
                 'user_role'    => $role,
             ]);
+        } else {
+            $role = strtolower(trim($role));
         }
 
-        if ($role && in_array($role, $roles, true)) {
+        $allowedRoles = array_map(fn ($r) => strtolower(trim($r)), $roles);
+
+        if ($role !== '' && in_array($role, $allowedRoles, true)) {
             return $next($request);
         }
 
