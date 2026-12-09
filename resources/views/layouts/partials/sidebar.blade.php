@@ -102,36 +102,6 @@
                             <p>Data Tamu</p>
                         </a>
                     </li>
-
-                    <li class="nav-header">DATA & MONITORING</li>
-                    <li class="nav-item">
-                        <a href="{{ route('dashboard') }}"
-                           class="nav-link {{ request()->is('dashboard') ? 'active' : '' }}">
-                            <i class="nav-icon bi bi-speedometer"></i>
-                            <p>Dashboard</p>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="{{ route('kamar.index') }}"
-                           class="nav-link {{ request()->is('kamar*') ? 'active' : '' }}">
-                            <i class="nav-icon bi bi-door-open"></i>
-                            <p>Kamar</p>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="{{ route('tipe-kamar.index') }}"
-                           class="nav-link {{ request()->is('tipe-kamar*') ? 'active' : '' }}">
-                            <i class="nav-icon bi bi-tags"></i>
-                            <p>Tipe Kamar</p>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a href="{{ route('metode-pembayaran.index') }}"
-                           class="nav-link {{ request()->is('metode-pembayaran*') ? 'active' : '' }}">
-                            <i class="nav-icon bi bi-credit-card"></i>
-                            <p>Metode Pembayaran</p>
-                        </a>
-                    </li>
                 @endif
 
                 {{-- ================= HOUSEKEEPER ================= --}}

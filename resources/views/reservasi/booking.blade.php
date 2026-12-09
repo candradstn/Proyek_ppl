@@ -58,25 +58,6 @@
                             @error('no_hp') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
 
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Metode Pembayaran DP</label>
-                            <select name="id_metode_bayar_awal" id="metodeBayarSelect"
-                                    class="form-select @error('id_metode_bayar_awal') is-invalid @enderror" required>
-                                <option value="" data-tipe="" data-rekening="">-- Pilih Metode --</option>
-                                @foreach ($metodes as $m)
-                                    @php
-                                        $isQris = str_contains(strtolower($m->nama_metode), 'qris');
-                                    @endphp
-                                    <option value="{{ $m->id_metode }}"
-                                            data-tipe="{{ $isQris ? 'qris' : 'transfer' }}"
-                                            data-rekening="{{ $m->nomor_rekening ?? '' }}"
-                                            {{ old('id_metode_bayar_awal') == $m->id_metode ? 'selected' : '' }}>
-                                        {{ $m->nama_metode }} {{ $m->nomor_rekening ? '(' . $m->nomor_rekening . ')' : '' }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            @error('id_metode_bayar_awal') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                        </div>
                     </div>
 
                     <div class="mb-3">
@@ -170,30 +151,6 @@
                                 <span id="calcSisa">Rp 0</span>
                             </div>
                         </div>
-                    </div>
-
-                    <div id="infoPembayaranBox" class="alert alert-info d-none mb-3">
-                        <div class="row align-items-center">
-                            <div class="col-md-4 text-center d-none" id="qrisPreviewWrap">
-                                <img src="{{ asset('images/qris-hotel.png') }}" alt="Kode QRIS Hotel"
-                                     class="img-thumbnail" style="max-width: 180px;"
-                                     onerror="this.style.display='none'; document.getElementById('qrisFallback').classList.remove('d-none');">
-                                <div id="qrisFallback" class="d-none border rounded p-3 bg-body text-body small">
-                                </div>
-                            </div>
-                            <div class="col-md-8">
-                                <strong id="judulInstruksiBayar">Instruksi Pembayaran DP</strong>
-                                <p class="mb-1 small" id="detailInstruksiBayar"></p>
-                                <div class="small">Nominal DP (30%) yang harus dibayar: <strong id="ringkasanDpText">Rp 0</strong></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="mb-4">
-                        <label class="form-label">Upload Bukti Bayar DP 30% (JPG, PNG, PDF - Maks 2 MB)</label>
-                        <input type="file" name="bukti_bayar" accept=".jpg,.jpeg,.png,.pdf"
-                               class="form-control @error('bukti_bayar') is-invalid @enderror" required>
-                        @error('bukti_bayar') <div class="invalid-feedback">{{ $message }}</div> @enderror
                     </div>
 
                     <div class="d-flex justify-content-end gap-2">
