@@ -96,7 +96,7 @@
                                     <td>
                                         @if ($item->status_cleaning === 'Menunggu')
                                             <div class="d-flex flex-wrap gap-2">
-                                                <form action="{{ route('cleaning-kamar.mulai', $item->id_cleaning) }}" method="POST">
+                                                <form action="{{ route('cleaning.mulai', $item->id_cleaning) }}" method="POST">
                                                     @csrf
                                                     @method('PATCH')
                                                     <button type="submit" class="btn btn-primary btn-sm">
@@ -112,7 +112,7 @@
                                                 @endif
                                             </div>
                                         @elseif ($item->status_cleaning === 'Sedang Dikerjakan')
-                                            <form action="{{ route('cleaning-kamar.selesai', $item->id_cleaning) }}" method="POST">
+                                            <form action="{{ route('cleaning.selesai', $item->id_cleaning) }}" method="POST">
                                                 @csrf
                                                 @method('PATCH')
                                                 <div class="input-group input-group-sm">
