@@ -71,7 +71,23 @@ class MasterHotelSeeder extends Seeder
         ];
 
         foreach ($daftarKamar as $k) {
-            Kamar::firstOrCreate(['nomor_kamar' => $k['nomor_kamar']], $k);
+            $nomor = $k['nomor_kamar'];
+            $k['foto'] = 'images/kamar/kamar-'.$nomor.'.jpg';
+            $k['foto_2'] = 'images/kamar/kamar-'.$nomor.'-2.jpg';
+            $k['foto_3'] = 'images/kamar/kamar-'.$nomor.'-3.jpg';
+            $k['foto_4'] = 'images/kamar/kamar-'.$nomor.'-4.jpg';
+            $k['foto_5'] = 'images/kamar/kamar-'.$nomor.'-5.jpg';
+
+            $kamar = Kamar::firstOrCreate(['nomor_kamar' => $nomor], $k);
+            if (! $kamar->foto) {
+                $kamar->update([
+                    'foto' => $k['foto'],
+                    'foto_2' => $k['foto_2'],
+                    'foto_3' => $k['foto_3'],
+                    'foto_4' => $k['foto_4'],
+                    'foto_5' => $k['foto_5'],
+                ]);
+            }
         }
 
         // 4. Tambahan Data Tamu Walk-in (tanpa user_id login)

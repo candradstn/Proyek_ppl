@@ -76,7 +76,7 @@
                 $tipe = $kamar->tipeKamar;
 
                 if ($kamar->foto) {
-                    $urlFoto = asset('storage/' . $kamar->foto);
+                    $urlFoto = asset($kamar->foto);
                 } else {
                     $urlFoto = asset('images/kamar/standart.jpg');
                 }

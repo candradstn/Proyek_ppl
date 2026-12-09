@@ -41,7 +41,7 @@
                 @forelse ($data as $kamar)
                     @php
                         if ($kamar->foto) {
-                            $urlThumb = asset('storage/' . $kamar->foto);
+                            $urlThumb = asset($kamar->foto);
                         } else {
                             $urlThumb = asset('images/kamar/standart.jpg');
                         }

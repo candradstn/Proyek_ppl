@@ -82,7 +82,7 @@
 
                     @if (isset($kamar) && $kamar->$kolom)
                         <div class="mt-2">
-                            <img src="{{ asset('storage/' . $kamar->$kolom) }}"
+                            <img src="{{ asset($kamar->$kolom) }}"
                                  alt="{{ $labelFoto }} kamar {{ $kamar->nomor_kamar }}"
                                  class="rounded border"
                                  style="width: 140px; height: 95px; object-fit: cover;">

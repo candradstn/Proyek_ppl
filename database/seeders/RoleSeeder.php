@@ -10,10 +10,10 @@ class RoleSeeder extends Seeder
     public function run(): void
     {
         $roles = [
-            ['nama_role' => 'resepsionis'], // ID 1
-            ['nama_role' => 'housekeeper'], // ID 2
-            ['nama_role' => 'tamu'],        // ID 3
-            ['nama_role' => 'admin'],       // ID 4
+            ['nama_role' => 'resepsionis'],
+            ['nama_role' => 'housekeeper'],
+            ['nama_role' => 'tamu'],
+            ['nama_role' => 'admin'],
         ];
 
         foreach ($roles as $role) {

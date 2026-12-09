@@ -7,7 +7,7 @@
         $tipe = $kamar->tipeKamar;
 
         if ($kamar->foto) {
-            $urlFotoUtama = asset('storage/' . $kamar->foto);
+            $urlFotoUtama = asset($kamar->foto);
         } else {
             $urlFotoUtama = asset('images/kamar/standart.jpg');
         }
@@ -38,7 +38,7 @@
                                 $kolomFoto = 'foto_' . $nomorFoto;
 
                                 if ($kamar->$kolomFoto) {
-                                    $urlFotoTambahan = asset('storage/' . $kamar->$kolomFoto);
+                                    $urlFotoTambahan = asset($kamar->$kolomFoto);
                                 } else {
                                     $urlFotoTambahan = asset('images/kamar/standart.jpg');
                                 }

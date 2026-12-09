@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Kamar;
 use App\Models\TipeKamar;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class KamarController extends Controller
 {
@@ -110,9 +110,7 @@ class KamarController extends Controller
         $kamar->delete();
 
         foreach ($this->daftarKolomFoto() as $kolom) {
-            if ($kamar->$kolom && Storage::disk('public')->exists($kamar->$kolom)) {
-                Storage::disk('public')->delete($kamar->$kolom);
-            }
+            $this->hapusFileFoto($kamar->$kolom);
         }
 
         return redirect()->route('kamar.index')
@@ -170,22 +168,47 @@ class KamarController extends Controller
     }
 
     /**
-     * Simpan file foto baru ke storage public dan hapus foto lama saat diperbarui.
+     * Simpan file foto baru ke public/images/kamar dan hapus foto lama saat diperbarui.
      */
     private function prosesUploadFoto(Request $request, array $data, ?Kamar $kamar = null): array
     {
+        $folderTujuan = public_path('images/kamar');
+        if (! is_dir($folderTujuan)) {
+            mkdir($folderTujuan, 0775, true);
+        }
+
         foreach ($this->daftarKolomFoto() as $kolom) {
             unset($data[$kolom]);
 
             if ($request->hasFile($kolom)) {
-                if ($kamar && $kamar->$kolom && Storage::disk('public')->exists($kamar->$kolom)) {
-                    Storage::disk('public')->delete($kamar->$kolom);
+                if ($kamar) {
+                    $this->hapusFileFoto($kamar->$kolom);
                 }
 
-                $data[$kolom] = $request->file($kolom)->store('kamar', 'public');
+                $file = $request->file($kolom);
+                $ekstensi = $file->getClientOriginalExtension() ?: ($file->extension() ?: 'jpg');
+                $namaFile = 'kamar-'.time().'-'.Str::random(8).'.'.$ekstensi;
+                $file->move($folderTujuan, $namaFile);
+
+                $data[$kolom] = 'images/kamar/'.$namaFile;
             }
         }
 
         return $data;
+    }
+
+    /**
+     * Hapus file foto lama di folder public/images/kamar (kecuali foto default).
+     */
+    private function hapusFileFoto(?string $pathRelatif): void
+    {
+        if (! $pathRelatif || $pathRelatif === 'images/kamar/standart.jpg') {
+            return;
+        }
+
+        $pathFile = public_path($pathRelatif);
+        if (file_exists($pathFile) && is_file($pathFile)) {
+            unlink($pathFile);
+        }
     }
 }
