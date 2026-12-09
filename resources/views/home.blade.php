@@ -17,42 +17,36 @@
             <div class="col-md-4">
                 <x-card judul="Tipe Kamar">
                     <h2>{{ $totalTipeKamar }}</h2>
-                    <a href="{{ route('tipe-kamar.index') }}" class="text-decoration-none">Kelola Data</a>
                 </x-card>
             </div>
 
             <div class="col-md-4">
                 <x-card judul="Kamar">
                     <h2>{{ $totalKamar }}</h2>
-                    <a href="{{ route('kamar.index') }}" class="text-decoration-none">Kelola Data</a>
                 </x-card>
             </div>
 
             <div class="col-md-4">
                 <x-card judul="Tamu">
                     <h2>{{ $totalTamu }}</h2>
-                    <a href="{{ route('tamu.index') }}" class="text-decoration-none">Kelola Data</a>
                 </x-card>
             </div>
 
             <div class="col-md-4">
                 <x-card judul="Metode Pembayaran">
                     <h2>{{ $totalMetodePembayaran }}</h2>
-                    <a href="{{ route('metode-pembayaran.index') }}" class="text-decoration-none">Kelola Data</a>
                 </x-card>
             </div>
 
             <div class="col-md-4">
                 <x-card judul="Channel Reservasi">
                     <h2>{{ $totalChannelReservasi }}</h2>
-                    <a href="{{ route('channel-reservasi.index') }}" class="text-decoration-none">Kelola Data</a>
                 </x-card>
             </div>
 
             <div class="col-md-4">
                 <x-card judul="Jenis Denda">
                     <h2>{{ $totalJenisDenda }}</h2>
-                    <a href="{{ route('jenis-denda.index') }}" class="text-decoration-none">Kelola Data</a>
                 </x-card>
             </div>
         </div>

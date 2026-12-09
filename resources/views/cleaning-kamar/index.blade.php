@@ -8,39 +8,21 @@
     @endphp
 
     {{-- Kartu Ringkasan --}}
-    <div class="row mb-3">
+    <div class="row">
         <div class="col-md-4">
-            <div class="card border-start border-danger border-4">
-                <div class="card-body d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="text-muted small">Menunggu Dibersihkan (Kotor)</div>
-                        <h3 class="mb-0 fw-bold">{{ $jumlahMenunggu }}</h3>
-                    </div>
-                    <i class="bi bi-exclamation-circle fs-1 text-danger"></i>
-                </div>
-            </div>
+            <x-card judul="Menunggu Dibersihkan (Kotor)">
+                <h2>{{ $jumlahMenunggu }}</h2>
+            </x-card>
         </div>
         <div class="col-md-4">
-            <div class="card border-start border-warning border-4">
-                <div class="card-body d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="text-muted small">Sedang Dibersihkan</div>
-                        <h3 class="mb-0 fw-bold">{{ $jumlahDikerjakan }}</h3>
-                    </div>
-                    <i class="bi bi-stars fs-1 text-warning"></i>
-                </div>
-            </div>
+            <x-card judul="Sedang Dibersihkan">
+                <h2>{{ $jumlahDikerjakan }}</h2>
+            </x-card>
         </div>
         <div class="col-md-4">
-            <div class="card border-start border-success border-4">
-                <div class="card-body d-flex justify-content-between align-items-center">
-                    <div>
-                        <div class="text-muted small">Selesai Hari Ini</div>
-                        <h3 class="mb-0 fw-bold">{{ $jumlahSelesaiHariIni }}</h3>
-                    </div>
-                    <i class="bi bi-check-circle fs-1 text-success"></i>
-                </div>
-            </div>
+            <x-card judul="Selesai Hari Ini">
+                <h2>{{ $jumlahSelesaiHariIni }}</h2>
+            </x-card>
         </div>
     </div>
 
