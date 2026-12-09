@@ -55,8 +55,16 @@ class ReservasiController extends Controller
      */
     public function bookingStore(Request $request)
     {
+        $user = Auth::user();
+        $tamuUser = Tamu::where('user_id', $user->id)->first();
+
+        $aturanNik = 'required|digits:16|unique:tamu,nik_ktp';
+        if ($tamuUser) {
+            $aturanNik = 'required|digits:16|unique:tamu,nik_ktp,' . $tamuUser->id_tamu . ',id_tamu';
+        }
+
         $request->validate([
-            'nik_ktp'              => 'required|digits:16',
+            'nik_ktp'              => $aturanNik,
             'nama_lengkap'         => 'required|string|max:100',
             'no_hp'                => 'required|string|max:20',
             'alamat'               => 'nullable|string|max:255',
@@ -64,10 +72,13 @@ class ReservasiController extends Controller
             'tgl_checkout_rencana' => 'required|date|after:tgl_checkin_rencana',
             'kamar_ids'            => 'required|array|min:1',
             'kamar_ids.*'          => 'integer|exists:kamar,id_kamar',
+        ], [
+            'nik_ktp.unique' => 'NIK KTP sudah terdaftar pada pelanggan lain. Gunakan NIK KTP Anda sendiri.',
+            'nik_ktp.digits' => 'NIK KTP harus tepat 16 digit angka.',
         ]);
 
         try {
-            $kodeBooking = DB::transaction(function () use ($request) {
+            $kodeBooking = DB::transaction(function () use ($request, $user) {
                 $this->syncExpiredReservations();
 
                 $tidakTersedia = $this->getKamarTidakTersedia(
@@ -90,26 +101,22 @@ class ReservasiController extends Controller
                     }
                 }
 
-                $user = Auth::user();
-                $tamu = Tamu::where('nik_ktp', $request->nik_ktp)->first();
+                $tamu = Tamu::where('user_id', $user->id)->first();
 
                 $tamuData = [
+                    'user_id'      => $user->id,
                     'nik_ktp'      => $request->nik_ktp,
                     'nama_lengkap' => $request->nama_lengkap,
                     'no_hp'        => $request->no_hp,
+                    'email'        => $user->email,
                     'alamat'       => $request->alamat,
                 ];
-                if (Schema::hasColumn('tamu', 'id_user')) {
-                    $tamuData['id_user'] = $user->id;
-                }
 
                 if ($tamu) {
                     $tamu->update($tamuData);
                 } else {
                     $tamu = Tamu::create($tamuData);
                 }
-
-                session(['booking_nik_ktp' => $request->nik_ktp]);
 
                 $channelOnline = ChannelReservasi::where('nama_channel', 'ILIKE', '%online%')->first();
                 $jumlahMalam = max(1, (int) Carbon::parse($request->tgl_checkin_rencana)
@@ -478,14 +485,12 @@ class ReservasiController extends Controller
     {
         $alasan = [];
 
-        $maintenanceIds = Kamar::where('status_kamar', 'Maintenance')->pluck('id_kamar');
-        foreach ($maintenanceIds as $id) {
-            $alasan[$id] = 'Sedang Maintenance';
-        }
-
         if ($checkIn <= now()->toDateString()) {
-            $sibukHariIni = Kamar::whereIn('status_kamar', ['Terisi', 'Kotor'])
-                ->get(['id_kamar', 'status_kamar']);
+            $sibukHariIni = Kamar::whereIn('status_kamar', [
+                Kamar::STATUS_TERISI,
+                Kamar::STATUS_KOTOR,
+                Kamar::STATUS_SEDANG_DIBERSIHKAN,
+            ])->get(['id_kamar', 'status_kamar']);
             foreach ($sibukHariIni as $k) {
                 $alasan[$k->id_kamar] = 'Sedang ' . $k->status_kamar . ' hari ini';
             }
@@ -565,7 +570,7 @@ class ReservasiController extends Controller
     }
 
     /**
-     * Ambil profil Tamu untuk user yang login tanpa bergantung pada kolom id_user
+     * Ambil profil Tamu untuk user yang login berdasarkan user_id
      */
     private function findTamuForUser($user): ?Tamu
     {
@@ -573,21 +578,7 @@ class ReservasiController extends Controller
             return null;
         }
 
-        if (Schema::hasColumn('tamu', 'id_user')) {
-            $tamu = Tamu::where('id_user', $user->id)->first();
-            if ($tamu) {
-                return $tamu;
-            }
-        }
-
-        if (session('booking_nik_ktp')) {
-            $tamu = Tamu::where('nik_ktp', session('booking_nik_ktp'))->first();
-            if ($tamu) {
-                return $tamu;
-            }
-        }
-
-        return Tamu::where('nama_lengkap', $user->name)->first();
+        return Tamu::where('user_id', $user->id)->first();
     }
 
     /**

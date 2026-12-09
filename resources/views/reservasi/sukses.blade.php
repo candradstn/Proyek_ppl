@@ -1,18 +1,70 @@
 @extends('layouts.public')
 
-@section('title', 'Reservasi Berhasil Dikirim')
+@section('title', 'Kartu Booking ' . $reservasi->kode_booking)
 
 @section('content')
+@php
+    if ($reservasi->status_reservasi === 'Confirmed') {
+        $judulHalaman = 'Reservasi Terkonfirmasi!';
+        $deskripsi = 'Pembayaran DP 30% telah diterima dan reservasi Anda langsung terkonfirmasi. Tunjukkan kode booking ini saat Check-In.';
+        $borderCard = 'border-success';
+        $warnaIkon = 'text-success';
+        $ikon = 'bi-check-circle-fill';
+        $badgeClass = 'bg-success';
+        $labelStatus = 'Confirmed (Terkonfirmasi)';
+    } elseif ($reservasi->status_reservasi === 'Checked-In') {
+        $judulHalaman = 'Sedang Menginap (Checked-In)';
+        $deskripsi = 'Anda sudah tercatat Check-In. Selamat menikmati masa inap Anda di Hotel California.';
+        $borderCard = 'border-info';
+        $warnaIkon = 'text-info';
+        $ikon = 'bi-door-open-fill';
+        $badgeClass = 'bg-info text-dark';
+        $labelStatus = 'Checked-In';
+    } elseif ($reservasi->status_reservasi === 'Selesai') {
+        $judulHalaman = 'Reservasi Selesai';
+        $deskripsi = 'Terima kasih telah menginap di Hotel California. Reservasi ini telah selesai dan lunas.';
+        $borderCard = 'border-secondary';
+        $warnaIkon = 'text-success';
+        $ikon = 'bi-check-circle-fill';
+        $badgeClass = 'bg-secondary';
+        $labelStatus = 'Selesai';
+    } elseif ($reservasi->status_reservasi === 'Batal') {
+        $judulHalaman = 'Reservasi Dibatalkan';
+        $deskripsi = 'Reservasi ini telah dibatalkan.';
+        $borderCard = 'border-danger';
+        $warnaIkon = 'text-danger';
+        $ikon = 'bi-x-circle-fill';
+        $badgeClass = 'bg-danger';
+        $labelStatus = 'Batal';
+    } elseif ($reservasi->status_reservasi === 'Expired') {
+        $judulHalaman = 'Reservasi Kedaluwarsa';
+        $deskripsi = 'Batas waktu pembayaran DP 15 menit telah habis sehingga reservasi ini otomatis dibatalkan.';
+        $borderCard = 'border-secondary';
+        $warnaIkon = 'text-secondary';
+        $ikon = 'bi-clock-history';
+        $badgeClass = 'bg-secondary';
+        $labelStatus = 'Expired';
+    } else {
+        $judulHalaman = 'Kartu Booking Reservasi';
+        $deskripsi = 'Berikut rincian reservasi kamar Anda.';
+        $borderCard = 'border-primary';
+        $warnaIkon = 'text-primary';
+        $ikon = 'bi-receipt';
+        $badgeClass = 'bg-warning text-dark';
+        $labelStatus = $reservasi->status_reservasi;
+    }
+@endphp
+
 <div class="row justify-content-center py-3">
     <div class="col-lg-7">
-        <div class="card shadow-sm border-success">
+        <div class="card shadow-sm {{ $borderCard }}">
             <div class="card-body p-4 text-center">
-                <div class="text-success mb-2" style="font-size: 3.25rem;">
-                    <i class="bi bi-check-circle-fill"></i>
+                <div class="{{ $warnaIkon }} mb-2" style="font-size: 3.25rem;">
+                    <i class="bi {{ $ikon }}"></i>
                 </div>
-                <h1 class="h4 fw-bold mb-1">Reservasi Berhasil Dikirim!</h1>
+                <h1 class="h4 fw-bold mb-1">{{ $judulHalaman }}</h1>
                 <p class="text-muted small mb-4">
-                    Bukti pembayaran DP 30% Anda telah diterima. Resepsionis akan segera memverifikasi pembayaran Anda.
+                    {{ $deskripsi }}
                 </p>
 
                 <div class="border rounded bg-light p-3 text-start mb-4">
@@ -53,7 +105,7 @@
                     </div>
                     <div class="d-flex justify-content-between align-items-center border-top pt-2">
                         <span class="text-muted small">Status Reservasi</span>
-                        <span class="badge bg-warning text-dark">{{ $reservasi->status_reservasi }} (Menunggu Verifikasi DP)</span>
+                        <span class="badge {{ $badgeClass }}">{{ $labelStatus }}</span>
                     </div>
                 </div>
 

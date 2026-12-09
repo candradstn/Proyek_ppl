@@ -30,7 +30,7 @@
                         <td>{{ $reservasi->kode_booking }}</td>
                         <td>{{ $reservasi->tamu->nama_lengkap }}</td>
                         <td>
-                            @foreach ($reservasi->details as $detail)
+                            @foreach ($reservasi->detailReservasi as $detail)
                                 {{ $detail->kamar->nomor_kamar }}{{ !$loop->last ? ', ' : '' }}
                             @endforeach
                         </td>
