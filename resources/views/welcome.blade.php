@@ -6,55 +6,70 @@
     <div class="card bg-primary text-white mb-4">
         <div class="card-body p-4">
             <div class="row align-items-center">
-                <div class="col-md-8">
+                <div class="col-lg-9">
                     <h1 class="fw-bold">Temukan Kamar untuk Masa Inap Anda</h1>
                     <p class="mb-3">
                         Lihat tipe kamar, fasilitas, kapasitas, dan harga sebelum memesan.
                     </p>
-                    <div class="card card-outline card-primary mb-0">
-    <div class="card-body">
-        <h2 class="h5 mb-3">Cari Kamar</h2>
+                    <div class="card card-outline card-primary text-body mb-0">
+                        <div class="card-body">
+                            <h2 class="h5 mb-3">Cari Kamar</h2>
 
-        <form action="{{ route('katalog') }}" method="GET">
-    <div class="row align-items-end">
-        <div class="col-md-5 mb-3">
-            <label for="id_tipe">Tipe Kamar</label>
-            <select name="id_tipe" id="id_tipe" class="form-control">
-                <option value="">-- Semua Tipe Kamar --</option>
+                            <form action="{{ route('katalog') }}" method="GET">
+                                <div class="row align-items-end">
+                                    <div class="col-md-4 mb-3">
+                                        <label for="id_tipe" class="form-label">Tipe Kamar</label>
+                                        <select name="id_tipe" id="id_tipe" class="form-select">
+                                            <option value="">-- Semua Tipe Kamar --</option>
 
-                @foreach ($tipeKamars as $tipe)
-                    <option value="{{ $tipe->id_tipe }}"
-                        {{ request('id_tipe') == $tipe->id_tipe ? 'selected' : '' }}>
-                        {{ $tipe->nama_tipe }}
-                    </option>
-                @endforeach
-            </select>
-        </div>
+                                            @foreach ($tipeKamars as $tipe)
+                                                <option value="{{ $tipe->id_tipe }}"
+                                                    {{ request('id_tipe') == $tipe->id_tipe ? 'selected' : '' }}>
+                                                    {{ $tipe->nama_tipe }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
 
-        <div class="col-md-5 mb-3">
-            <label for="kapasitas_tamu">Jumlah Tamu</label>
-            <input
-                type="number"
-                name="kapasitas_tamu"
-                id="kapasitas_tamu"
-                class="form-control"
-                min="1"
-                value="{{ request('kapasitas_tamu') }}"
-                placeholder="Contoh: 2">
-        </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label for="kapasitas_tamu" class="form-label">Jumlah Tamu</label>
+                                        <input
+                                            type="number"
+                                            name="kapasitas_tamu"
+                                            id="kapasitas_tamu"
+                                            class="form-control"
+                                            min="1"
+                                            value="{{ request('kapasitas_tamu') }}"
+                                            placeholder="Contoh: 2">
+                                    </div>
 
-        <div class="col-md-2 mb-3">
-            <button type="submit" class="btn btn-primary btn-block">
-                Cek
-            </button>
-        </div>
-    </div>
-</form>
+                                    <div class="col-md-3 mb-3">
+                                        <label for="tanggal" class="form-label">Tanggal</label>
+                                        <input
+                                            type="date"
+                                            name="tanggal"
+                                            id="tanggal"
+                                            min="{{ now()->toDateString() }}"
+                                            class="form-control @error('tanggal') is-invalid @enderror"
+                                            value="{{ old('tanggal', request('tanggal')) }}">
+                                    </div>
+
+                                    <div class="col-md-2 mb-3">
+                                        <button type="submit" class="btn btn-primary w-100">
+                                            Cek
+                                        </button>
+                                    </div>
+                                </div>
+
+                                @error('tanggal')
+                                    <div class="text-danger small">{{ $message }}</div>
+                                @enderror
+                            </form>
+                        </div>
                     </div>
                 </div>
-                </div>
 
-                <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                <div class="col-lg-3 text-lg-end mt-3 mt-lg-0">
                     <span class="badge bg-light text-dark fs-6">
                         {{ $kamarKosong->count() }} kamar tersedia
                     </span>
@@ -65,9 +80,17 @@
 
     <div id="daftar-kamar" class="mb-3">
         <h2>Kamar yang Tersedia</h2>
-        <p class="text-muted">
-            Pilih kamar, lalu lanjutkan pemesanan melalui akun tamu.
-        </p>
+        @if ($tanggalDipilih)
+            <p class="text-muted">
+                Menampilkan kamar yang tersedia pada tanggal
+                <strong>{{ \Carbon\Carbon::parse($tanggalDipilih)->format('d/m/Y') }}</strong>.
+                <a href="{{ route('katalog') }}" class="ms-2">Reset filter</a>
+            </p>
+        @elseif (request()->filled('id_tipe') || request()->filled('kapasitas_tamu'))
+            <p class="text-muted">
+                <a href="{{ route('katalog') }}">Reset filter</a>
+            </p>
+        @endif
     </div>
 
     <div class="row">
@@ -124,7 +147,11 @@
         @empty
             <div class="col-12">
                 <div class="alert alert-info">
-                    Belum ada kamar yang berstatus tersedia.
+                    @if ($tanggalDipilih)
+                        Belum ada kamar yang tersedia pada tanggal {{ \Carbon\Carbon::parse($tanggalDipilih)->format('d/m/Y') }}.
+                    @else
+                        Belum ada kamar yang berstatus tersedia.
+                    @endif
                 </div>
             </div>
         @endforelse
