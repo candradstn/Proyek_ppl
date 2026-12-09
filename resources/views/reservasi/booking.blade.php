@@ -179,9 +179,6 @@
                                      class="img-thumbnail" style="max-width: 180px;"
                                      onerror="this.style.display='none'; document.getElementById('qrisFallback').classList.remove('d-none');">
                                 <div id="qrisFallback" class="d-none border rounded p-3 bg-body text-body small">
-                                    <strong>QRIS HOTEL</strong><br>
-                                    NMID: ID1026000123456<br>
-                                    <span class="text-body-secondary">(Taruh gambar QRIS di <code>public/images/qris-hotel.png</code>)</span>
                                 </div>
                             </div>
                             <div class="col-md-8">

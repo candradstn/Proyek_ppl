@@ -102,7 +102,7 @@ class MasterHotelSeeder extends Seeder
         // 6. Metode Pembayaran
         $metode = [
             ['nama_metode' => 'Tunai', 'nomor_rekening' => null],
-            ['nama_metode' => 'Transfer BCA', 'nomor_rekening' => '1234567890 a.n. Hotel Nusantara'],
+            ['nama_metode' => 'Transfer BCA', 'nomor_rekening' => '1234567890 a.n. Hotel California'],
             ['nama_metode' => 'QRIS', 'nomor_rekening' => null],
         ];
 
