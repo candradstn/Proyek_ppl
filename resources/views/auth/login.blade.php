@@ -14,10 +14,6 @@
         <div class="card-body login-card-body">
             <p class="login-box-msg">Masuk ke akun Anda</p>
 
-            @if (session('success'))
-                <div class="alert alert-success py-2 small">{{ session('success') }}</div>
-            @endif
-
             <form method="POST" action="{{ route('login') }}">
                 @csrf
 
