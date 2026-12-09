@@ -18,7 +18,6 @@ class UserSeeder extends Seeder
         $roleTamu = Role::where('nama_role', 'tamu')->first();
         $roleAdmin = Role::where('nama_role', 'admin')->first();
 
-        // 1. Akun Resepsionis
         $resepsionis = User::firstOrCreate(
             ['email' => 'resepsionis@hotel.test'],
             [
@@ -31,7 +30,7 @@ class UserSeeder extends Seeder
             'user_id' => $resepsionis->id,
             'role_id' => $roleResepsionis->id,
         ]);
-        // 2. Akun Housekeeper
+
         $housekeeper = User::firstOrCreate(
             ['email' => 'housekeeper@hotel.test'],
             [
@@ -45,7 +44,6 @@ class UserSeeder extends Seeder
             'role_id' => $roleHousekeeper->id,
         ]);
 
-        // 3. Akun Tamu Online 1 (+ profil tabel tamu)
         $tamuUser1 = User::firstOrCreate(
             ['email' => 'tamu@hotel.test'],
             [
@@ -68,7 +66,6 @@ class UserSeeder extends Seeder
             ]
         );
 
-        // 4. Akun Tamu Online 2 (+ profil tabel tamu)
         $tamuUser2 = User::firstOrCreate(
             ['email' => 'rina@hotel.test'],
             [
@@ -91,7 +88,6 @@ class UserSeeder extends Seeder
             ]
         );
 
-        // 5. Akun Admin (akses CRUD Master)
         $admin = User::firstOrCreate(
             ['email' => 'admin@hotel.test'],
             [
