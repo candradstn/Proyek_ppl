@@ -8,14 +8,6 @@
         Catat temuan hanya jika ada pelanggaran atau kerusakan.
     </div>
 
-    @if (session('success'))
-        <div class="alert alert-success">{{ session('success') }}</div>
-    @endif
-
-    @if (session('error'))
-        <div class="alert alert-danger">{{ session('error') }}</div>
-    @endif
-
     <div class="card">
         <div class="card-header">
             <h3 class="card-title">Folio Aktif untuk Inspeksi</h3>
@@ -42,7 +34,7 @@
                             <td>{{ $reservasi->kode_booking }}</td>
                             <td>{{ $reservasi->tamu->nama_lengkap }}</td>
                             <td>
-                                @forelse ($reservasi->details as $detail)
+                                @forelse ($reservasi->detailReservasi as $detail)
                                     {{ $detail->kamar->nomor_kamar }}{{ !$loop->last ? ', ' : '' }}
                                 @empty
                                     -

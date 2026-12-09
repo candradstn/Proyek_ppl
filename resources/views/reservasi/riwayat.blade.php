@@ -3,14 +3,9 @@
 @section('title', 'Riwayat Reservasi Saya')
 
 @section('content')
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <div>
-        <h1 class="h4 mb-1">Riwayat Reservasi Saya</h1>
-        <p class="text-muted small mb-0">Pantau status verifikasi pembayaran DP dan rincian jadwal menginap Anda.</p>
-    </div>
-    <a href="{{ route('katalog') }}" class="btn btn-primary btn-sm">
-        <i class="bi bi-plus-lg"></i> Pesan Kamar
-    </a>
+<div class="mb-3">
+    <h1 class="h4 mb-1">Riwayat Reservasi Saya</h1>
+    <p class="text-muted small mb-0">Pantau status reservasi, pembayaran DP, dan rincian jadwal menginap Anda.</p>
 </div>
 
 <div class="card shadow-sm">
@@ -57,9 +52,15 @@
                             <td>{{ $r->status_bayar_kamar }}</td>
                             <td><span class="badge {{ $badgeClass }}">{{ $r->status_reservasi }}</span></td>
                             <td class="text-end">
-                                <a href="{{ route('booking.sukses', $r->kode_booking) }}" class="btn btn-outline-primary btn-sm">
-                                    Kartu Booking
-                                </a>
+                                @if ($r->status_reservasi === 'Pending')
+                                    <a href="{{ route('booking.bayar', $r->kode_booking) }}" class="btn btn-warning btn-sm">
+                                        Lanjutkan Bayar DP
+                                    </a>
+                                @else
+                                    <a href="{{ route('booking.sukses', $r->kode_booking) }}" class="btn btn-outline-primary btn-sm">
+                                        Kartu Booking
+                                    </a>
+                                @endif
                             </td>
                         </tr>
                     @empty

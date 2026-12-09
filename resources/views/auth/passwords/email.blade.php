@@ -15,8 +15,9 @@
             <p class="login-box-msg">Masukkan email untuk menerima link reset password</p>
 
             @if (session('status'))
-                <div class="alert alert-success" role="alert">
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
                     {{ session('status') }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
                 </div>
             @endif
 

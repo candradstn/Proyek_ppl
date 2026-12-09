@@ -34,8 +34,7 @@ class KatalogController extends Controller
                     ->update(['status_reservasi' => 'Expired']);
             }
 
-            $queryKamar = Kamar::with('tipeKamar')
-                ->where('status_kamar', '!=', 'Maintenance');
+            $queryKamar = Kamar::with('tipeKamar');
 
             if ($tanggal <= now()->toDateString()) {
                 $queryKamar->whereNotIn('status_kamar', [

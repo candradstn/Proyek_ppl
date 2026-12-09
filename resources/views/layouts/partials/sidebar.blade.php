@@ -17,7 +17,6 @@
 
                 {{-- ================= ADMIN ================= --}}
                 @if ($role === 'admin')
-                    <li class="nav-header">UTAMA</li>
                     <li class="nav-item">
                         <a href="{{ route('dashboard') }}"
                            class="nav-link {{ request()->is('dashboard') ? 'active' : '' }}">
@@ -25,8 +24,6 @@
                             <p>Dashboard</p>
                         </a>
                     </li>
-
-                    <li class="nav-header">MASTER DATA</li>
                     <li class="nav-item">
                         <a href="{{ route('tipe-kamar.index') }}"
                            class="nav-link {{ request()->is('tipe-kamar*') ? 'active' : '' }}">
@@ -67,6 +64,13 @@
                            class="nav-link {{ request()->is('jenis-denda*') ? 'active' : '' }}">
                             <i class="nav-icon bi bi-exclamation-circle"></i>
                             <p>Jenis Denda</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="{{ route('laporan.index') }}"
+                           class="nav-link {{ request()->is('laporan*') ? 'active' : '' }}">
+                            <i class="nav-icon bi bi-bar-chart-line"></i>
+                            <p>Laporan</p>
                         </a>
                     </li>
                 @endif

@@ -16,12 +16,14 @@ class CheckOutController extends Controller
     {
         $folio = Folio::with([
             'checkIn.reservasi.tamu',
-            'checkIn.reservasi.details.kamar',
+            'checkIn.reservasi.detailReservasi.kamar',
             'details.jenisDenda',
         ])->findOrFail($id);
 
         if ($folio->status_folio != 'Aktif') {
-            return back()->with('error', 'Folio ini sudah tidak aktif.');
+            return redirect()
+                ->route('folio.index')
+                ->with('error', 'Folio ini sudah tidak aktif.');
         }
 
         $reservasi = $folio->checkIn->reservasi;
@@ -44,7 +46,9 @@ class CheckOutController extends Controller
         $folio = Folio::findOrFail($id);
 
         if ($folio->status_folio != 'Aktif') {
-            return back()->with('error', 'Folio ini sudah pernah diproses.');
+            return redirect()
+                ->route('folio.index')
+                ->with('error', 'Folio ini sudah pernah diproses.');
         }
 
         if ($folio->sisa_tagihan > 0) {
@@ -63,7 +67,7 @@ class CheckOutController extends Controller
 
         $checkIn = $folio->checkIn;
         $reservasi = $checkIn->reservasi;
-        $detailsKamar = $reservasi->details()->with('kamar')->get();
+        $detailsKamar = $reservasi->detailReservasi()->with('kamar')->get();
 
         $totalKeseluruhan =
             $folio->total_biaya_kamar + $folio->total_biaya_denda;
@@ -125,7 +129,7 @@ class CheckOutController extends Controller
         });
 
         return redirect()
-            ->route('dashboard')
+            ->route('folio.index')
             ->with('success', 'Check-Out selesai. Kamar masuk antrean Cleaning.');
     }
 }

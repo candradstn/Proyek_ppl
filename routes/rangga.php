@@ -17,8 +17,8 @@ Route::middleware(['auth', 'role:admin,resepsionis'])->group(function () {
         ->parameters(['channel-reservasi' => 'id']);
 });
 
-// Khusus Resepsionis (Laporan)
-Route::middleware(['auth', 'role:resepsionis'])->group(function () {
+// Admin & Resepsionis (Laporan)
+Route::middleware(['auth', 'role:admin,resepsionis'])->group(function () {
     Route::get('/laporan', [LaporanController::class, 'index'])
         ->name('laporan.index');
 });

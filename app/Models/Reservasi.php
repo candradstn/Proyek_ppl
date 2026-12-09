@@ -46,11 +46,6 @@ class Reservasi extends Model
         return $this->belongsTo(MetodePembayaran::class, 'id_metode_bayar_awal', 'id_metode');
     }
 
-    public function details()
-    {
-        return $this->hasMany(DetailReservasi::class, 'id_reservasi', 'id_reservasi');
-    }
-
     public function checkIn()
     {
         return $this->hasOne(CheckIn::class, 'id_reservasi', 'id_reservasi');

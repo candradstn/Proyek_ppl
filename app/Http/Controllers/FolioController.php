@@ -15,20 +15,20 @@ class FolioController extends Controller
     {
         $folios = Folio::with([
             'checkIn.reservasi.tamu',
-            'checkIn.reservasi.details.kamar',
+            'checkIn.reservasi.detailReservasi.kamar',
         ])
             ->where('status_folio', 'Aktif')
             ->orderByDesc('id_folio')
             ->get();
 
-        return view('cleaning.inspection', compact('folios'));
+        return view('cleaning-kamar.inspection', compact('folios'));
     }
 
     public function index()
     {
         $folios = Folio::with([
             'checkIn.reservasi.tamu',
-            'checkIn.reservasi.details.kamar',
+            'checkIn.reservasi.detailReservasi.kamar',
         ])
             ->where('status_folio', 'Aktif')
             ->orderByDesc('id_folio')
@@ -41,7 +41,7 @@ class FolioController extends Controller
     {
         $folio = Folio::with([
             'checkIn.reservasi.tamu',
-            'checkIn.reservasi.details.kamar',
+            'checkIn.reservasi.detailReservasi.kamar',
             'details.jenisDenda',
             'details.pegawai',
         ])->findOrFail($id);

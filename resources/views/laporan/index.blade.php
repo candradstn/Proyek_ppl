@@ -42,42 +42,30 @@
     </div>
 
     {{-- Kartu Ringkasan KPI --}}
-    <div class="row g-3 mb-4">
+    <div class="row">
         <div class="col-md-3">
-            <div class="card border-start border-primary border-4 h-100">
-                <div class="card-body">
-                    <div class="text-muted small">Total Pendapatan Keseluruhan</div>
-                    <h4 class="fw-bold mb-0 mt-1">Rp {{ number_format($ringkasan['total_pendapatan'], 0, ',', '.') }}</h4>
-                    <small class="text-muted">{{ $ringkasan['total_checkout'] }} transaksi check-out</small>
-                </div>
-            </div>
+            <x-card judul="Total Pendapatan Keseluruhan">
+                <h4 class="mb-1">{{ numberToRupiah($ringkasan['total_pendapatan']) }}</h4>
+                <small class="text-muted">{{ $ringkasan['total_checkout'] }} transaksi check-out</small>
+            </x-card>
         </div>
         <div class="col-md-3">
-            <div class="card border-start border-success border-4 h-100">
-                <div class="card-body">
-                    <div class="text-muted small">Pendapatan Sewa Kamar</div>
-                    <h4 class="fw-bold mb-0 mt-1">Rp {{ number_format($ringkasan['total_kamar'], 0, ',', '.') }}</h4>
-                    <small class="text-muted">Akumulasi biaya kamar</small>
-                </div>
-            </div>
+            <x-card judul="Pendapatan Sewa Kamar">
+                <h4 class="mb-1">{{ numberToRupiah($ringkasan['total_kamar']) }}</h4>
+                <small class="text-muted">Akumulasi biaya kamar</small>
+            </x-card>
         </div>
         <div class="col-md-3">
-            <div class="card border-start border-danger border-4 h-100">
-                <div class="card-body">
-                    <div class="text-muted small">Pendapatan Denda Folio</div>
-                    <h4 class="fw-bold mb-0 mt-1">Rp {{ number_format($ringkasan['total_denda'], 0, ',', '.') }}</h4>
-                    <small class="text-muted">Pelanggaran & kerusakan</small>
-                </div>
-            </div>
+            <x-card judul="Pendapatan Denda Folio">
+                <h4 class="mb-1">{{ numberToRupiah($ringkasan['total_denda']) }}</h4>
+                <small class="text-muted">Pelanggaran &amp; kerusakan</small>
+            </x-card>
         </div>
         <div class="col-md-3">
-            <div class="card border-start border-info border-4 h-100">
-                <div class="card-body">
-                    <div class="text-muted small">Kamar Selesai Dibersihkan</div>
-                    <h4 class="fw-bold mb-0 mt-1">{{ $ringkasan['total_cleaning'] }} Kamar</h4>
-                    <small class="text-muted">Unit selesai oleh Housekeeping</small>
-                </div>
-            </div>
+            <x-card judul="Kamar Selesai Dibersihkan">
+                <h4 class="mb-1">{{ $ringkasan['total_cleaning'] }} Kamar</h4>
+                <small class="text-muted">Unit selesai oleh Housekeeping</small>
+            </x-card>
         </div>
     </div>
 
