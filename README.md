@@ -11,7 +11,7 @@ Proyek ini disusun untuk memenuhi Tugas Project UAS Mata Kuliah **Pengembangan P
 | Nama | NIM | Peran | Master / Transaksi | Bagian yang Dikerjakan |
 | :--- | :--- | :--- | :--- | :--- |
 | **Candra Destiawan** | `434251056` | Anggota 1 | **M1:** Tipe Kamar & Data Tamu<br>**T1:** Reservasi (Online & Walk-In)<br>**T2:** Check-In & Pelunasan | Pengelolaan repository & branch GitHub, autentikasi, RBAC (tabel `roles`, `user_roles`, middleware `CheckRole`), `RoleSeeder` & `UserSeeder`, serta lapisan penuh (migration, model, controller, Form Request, Blade) untuk M1, T1, dan T2 (`routes/candra.php`). |
-| **Nafis Adi Masetyo** | `[NIM Nafis]` | Anggota 2 | **M2:** Unit Kamar & Metode Pembayaran<br>**T3:** Folio & Pencatatan Denda<br>**T4:** Check-Out & Penyelesaian Tagihan | Perancangan layout Blade utama (AdminLTE 4 & layout publik), halaman publik Guest (katalog & detail kamar), dashboard operasional, serta lapisan penuh untuk M2, T3, dan T4 (`routes/nafis.php`). |
+| **Nafis Adi Masetyo** | `434251072` | Anggota 2 | **M2:** Unit Kamar & Metode Pembayaran<br>**T3:** Folio & Pencatatan Denda<br>**T4:** Check-Out & Penyelesaian Tagihan | Perancangan layout Blade utama (AdminLTE 4 & layout publik), halaman publik Guest (katalog & detail kamar), dashboard operasional, serta lapisan penuh untuk M2, T3, dan T4 (`routes/nafis.php`). |
 | **Faldian Adiwirangga Yudhistyra** | `434251058` | Anggota 3 | **M3:** Jenis Denda & Channel Reservasi<br>**T5:** Housekeeping / Cleaning Kamar | Pengujian otomatis (Feature & End-to-End PHPUnit Tests), laporan rekapitulasi berbasis Query Builder (`LaporanController`), penyusunan `README.md` & ERD, konfigurasi deployment Docker, serta lapisan penuh untuk M3 dan T5 (`routes/rangga.php`). |
 
 ---
