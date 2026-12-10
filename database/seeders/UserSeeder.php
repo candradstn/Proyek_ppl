@@ -61,7 +61,7 @@ class UserSeeder extends Seeder
                 'user_id' => $tamuUser1->id,
                 'nama_lengkap' => 'Andi Pratama',
                 'no_hp' => '081234567890',
-                'email' => 'tamu@hotel.test',
+                'email' => 'andi@hotel.test',
                 'alamat' => 'Jl. Dharmawangsa No. 12, Surabaya',
             ]
         );

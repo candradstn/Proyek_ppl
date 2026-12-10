@@ -62,11 +62,11 @@ class MasterHotelSeeder extends Seeder
         $daftarKamar = [
             ['id_tipe' => $standard->id_tipe, 'nomor_kamar' => '101', 'lantai' => 1, 'status_kamar' => 'Tersedia'],
             ['id_tipe' => $standard->id_tipe, 'nomor_kamar' => '102', 'lantai' => 1, 'status_kamar' => 'Tersedia'],
-            ['id_tipe' => $standard->id_tipe, 'nomor_kamar' => '103', 'lantai' => 1, 'status_kamar' => 'Kotor'],
+            ['id_tipe' => $standard->id_tipe, 'nomor_kamar' => '103', 'lantai' => 1, 'status_kamar' => 'Tersedia'],
             ['id_tipe' => $superior->id_tipe, 'nomor_kamar' => '201', 'lantai' => 2, 'status_kamar' => 'Tersedia'],
             ['id_tipe' => $superior->id_tipe, 'nomor_kamar' => '202', 'lantai' => 2, 'status_kamar' => 'Tersedia'],
             ['id_tipe' => $deluxe->id_tipe,   'nomor_kamar' => '301', 'lantai' => 3, 'status_kamar' => 'Tersedia'],
-            ['id_tipe' => $deluxe->id_tipe,   'nomor_kamar' => '302', 'lantai' => 3, 'status_kamar' => 'Kotor'],
+            ['id_tipe' => $deluxe->id_tipe,   'nomor_kamar' => '302', 'lantai' => 3, 'status_kamar' => 'Tersedia'],
             ['id_tipe' => $suite->id_tipe,    'nomor_kamar' => '401', 'lantai' => 4, 'status_kamar' => 'Tersedia'],
         ];
 
