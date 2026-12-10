@@ -20,9 +20,12 @@ Proyek ini disusun untuk memenuhi Tugas Project UAS Mata Kuliah **Pengembangan P
 
 ### 1. Data Master (M1 – M3)
 Seluruh data master dilengkapi dengan operasi **CRUD penuh**, validasi sisi server, fitur pencarian, serta *seeding* data awal:
-* **M1 — Tipe Kamar (`tipe_kamar`) & Data Tamu (`tamu`):** Mengelola kategori kamar beserta kapasitas tamu, tarif per malam, fasilitas (berelasi `1:N` dengan `kamar`), serta profil data tamu terdaftar maupun *walk-in* (berelasi dengan `users`).
-* **M2 — Unit Kamar (`kamar`) & Metode Pembayaran (`metode_pembayaran`):** Mengelola nomor kamar, lantai, foto kamar, dan status operasional kamar (`Tersedia`, `Dipesan`, `Terisi`, `Kotor`, `Sedang Dibersihkan`) yang berelasi `belongsTo` ke `tipe_kamar`, serta daftar kanal pembayaran hotel.
-* **M3 — Jenis Denda (`jenis_denda`) & Channel Reservasi (`channel_reservasi`):** Mengelola katalog tarif denda pelanggaran/kerusakan serta pengaturan skema pembayaran awal tiap kanal reservasi (`Online Website` dengan DP 30% dan `Di Tempat` dengan pelunasan 100%).
+* **M1 — Tipe Kamar (`tipe_kamar`):** Mengelola kategori kamar beserta kapasitas tamu, tarif per malam, fasilitas (berelasi `1:N` dengan `kamar`).
+* **M2 — Unit Kamar (`kamar`):** Mengelola nomor kamar, lantai, foto kamar, dan status operasional kamar (`Tersedia`, `Dipesan`, `Terisi`, `Kotor`, `Sedang Dibersihkan`) yang berelasi `belongsTo` ke `tipe_kamar`.
+* **M3 — Jenis Denda (`jenis_denda`):** Mengelola katalog tarif denda pelanggaran/kerusakan.
+* **M4 Data Tamu (`tamu`):** Profil data tamu terdaftar maupun *walk-in* (berelasi dengan `users`).
+* **M5 Metode Pembayaran (`metode_pembayaran`):** Daftar kanal pembayaran hotel.
+* **M6 Channel Reservasi (`channel_reservasi`):** Pengaturan skema pembayaran awal tiap kanal reservasi (`Online Website` dengan DP 30% dan `Di Tempat` dengan pelunasan 100%).
 
 ### 2. Transaksi Utama (T1 – T5) & Laporan
 * **T1 — Reservasi Online & Walk-In (`reservasi` & `detail_reservasi`):** Transaksi berbentuk *header* dan *detail* yang disimpan secara atomik menggunakan `DB::transaction()`. Mendukung validasi anti-bentrok tanggal, penguncian kamar sementara selama 15 menit pada pemesanan online hingga bukti DP 30% diunggah, serta mengubah status kamar menjadi `Dipesan`.
