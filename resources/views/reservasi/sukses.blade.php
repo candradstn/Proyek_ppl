@@ -4,9 +4,13 @@
 
 @section('content')
 @php
+    $persenDp = $reservasi->total_harga_kamar > 0
+        ? (int) round(($reservasi->nominal_bayar_awal / $reservasi->total_harga_kamar) * 100)
+        : (int) ($reservasi->channel->persen_bayar_awal ?? 30);
+
     if ($reservasi->status_reservasi === 'Confirmed') {
         $judulHalaman = 'Reservasi Terkonfirmasi!';
-        $deskripsi = 'Pembayaran DP 30% telah diterima dan reservasi Anda langsung terkonfirmasi. Tunjukkan kode booking ini saat Check-In.';
+        $deskripsi = 'Pembayaran DP ' . $persenDp . '% telah diterima dan reservasi Anda langsung terkonfirmasi. Tunjukkan kode booking ini saat Check-In.';
         $borderCard = 'border-success';
         $warnaIkon = 'text-success';
         $ikon = 'bi-check-circle-fill';
@@ -96,7 +100,7 @@
                         <span>{{ numberToRupiah($reservasi->total_harga_kamar) }}</span>
                     </div>
                     <div class="d-flex justify-content-between small text-primary mb-1">
-                        <span>DP (30%) yang Dibayarkan</span>
+                        <span>DP ({{ $persenDp }}%) yang Dibayarkan</span>
                         <strong>{{ numberToRupiah($reservasi->nominal_bayar_awal) }}</strong>
                     </div>
                     <div class="d-flex justify-content-between small mb-2">

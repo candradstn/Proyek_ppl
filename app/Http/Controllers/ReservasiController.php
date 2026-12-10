@@ -41,13 +41,10 @@ class ReservasiController extends Controller
             ->values();
 
         $selectedKamarId = $request->query('kamar');
+        $persenDp = $this->ambilPersenDpOnline();
+        $persenSisa = max(0, 100 - $persenDp);
 
-        return view('reservasi.booking', compact('user', 'tamu', 'metodes', 'kamars', 'selectedKamarId'));
-    }
-
-    public function storeOnline(Request $request)
-    {
-        return $this->bookingStore($request);
+        return view('reservasi.booking', compact('user', 'tamu', 'metodes', 'kamars', 'selectedKamarId', 'persenDp', 'persenSisa'));
     }
 
     /**
@@ -128,8 +125,9 @@ class ReservasiController extends Controller
                     $totalHarga += $hargaMalam * $jumlahMalam;
                 }
 
-                $dp   = (int) round($totalHarga * 0.30);
-                $sisa = $totalHarga - $dp;
+                $persenDp = $this->ambilPersenDpOnline($channelOnline);
+                $dp   = (int) round($totalHarga * ($persenDp / 100));
+                $sisa = max(0, $totalHarga - $dp);
 
                 $reservasi = new Reservasi([
                     'kode_booking'         => $this->generateKodeBooking('ONL'),
@@ -181,7 +179,7 @@ class ReservasiController extends Controller
             abort(404);
         }
 
-        $reservasi = Reservasi::with(['tamu', 'detailReservasi.kamar.tipeKamar'])
+        $reservasi = Reservasi::with(['tamu', 'channel', 'detailReservasi.kamar.tipeKamar'])
             ->where('kode_booking', $kodeBooking)
             ->where('id_tamu', $tamu->id_tamu)
             ->firstOrFail();
@@ -191,7 +189,7 @@ class ReservasiController extends Controller
                 ->with('error', 'Batas waktu pembayaran untuk kode ' . $kodeBooking . ' telah habis. Silakan pesan kembali.');
         }
 
-        if (in_array($reservasi->status_reservasi, ['Confirmed', 'Checked-In'], true)) {
+        if (in_array($reservasi->status_reservasi, ['Confirmed', 'Checked-In', 'Selesai'], true)) {
             return redirect()->route('booking.sukses', $reservasi->kode_booking);
         }
 
@@ -243,7 +241,7 @@ class ReservasiController extends Controller
 
                 $reservasi->id_metode_bayar_awal = $request->id_metode_bayar_awal;
                 $reservasi->bukti_bayar          = $pathBukti;
-                $reservasi->status_bayar_kamar   = 'DP Lunas';
+                $reservasi->status_bayar_kamar   = ((int) $reservasi->sisa_tagihan_kamar <= 0) ? 'Lunas' : 'DP Lunas';
                 $reservasi->status_reservasi     = 'Confirmed';
                 if (Schema::hasColumn('reservasi', 'expired_at')) {
                     $reservasi->expired_at = null;
@@ -436,15 +434,6 @@ class ReservasiController extends Controller
     }
 
     /**
-     * Fallback aman jika tombol verifikasi lama masih diklik sebelum view dibersihkan
-     */
-    public function verifikasi(Request $request, $id)
-    {
-        return redirect()->route('reservasi.index')
-            ->with('info', 'Pembayaran DP online sekarang otomatis terkonfirmasi setelah tamu membayar.');
-    }
-
-    /**
      * Endpoint JSON untuk pengecekan real-time saat tanggal berubah di form
      */
     public function cekKamarTersedia(Request $request)
@@ -579,6 +568,24 @@ class ReservasiController extends Controller
         }
 
         return Tamu::where('user_id', $user->id)->first();
+    }
+
+    /**
+     * Ambil persentase DP channel online dari Master Channel Reservasi
+     */
+    private function ambilPersenDpOnline(?ChannelReservasi $channelOnline = null): int
+    {
+        if (! $channelOnline) {
+            $channelOnline = ChannelReservasi::where('nama_channel', 'ILIKE', '%online%')->first();
+        }
+
+        $persen = (int) ($channelOnline->persen_bayar_awal ?? 30);
+
+        if ($persen < 1 || $persen > 100) {
+            return 30;
+        }
+
+        return $persen;
     }
 
     /**

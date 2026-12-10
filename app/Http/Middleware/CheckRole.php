@@ -29,7 +29,9 @@ class CheckRole
             $role = strtolower(trim($role));
         }
 
-        $allowedRoles = array_map(fn ($r) => strtolower(trim($r)), $roles);
+        $allowedRoles = array_map(function ($r) {
+            return strtolower(trim($r));
+        }, $roles);
 
         if ($role !== '' && in_array($role, $allowedRoles, true)) {
             return $next($request);

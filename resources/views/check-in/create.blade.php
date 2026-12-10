@@ -78,8 +78,13 @@
                         @csrf
 
                         @if ((int) $reservasi->sisa_tagihan_kamar > 0)
+                            @php
+                                $persenSisa = $reservasi->total_harga_kamar > 0
+                                    ? (int) round(($reservasi->sisa_tagihan_kamar / $reservasi->total_harga_kamar) * 100)
+                                    : max(0, 100 - (int) ($reservasi->channel->persen_bayar_awal ?? 30));
+                            @endphp
                             <div class="alert alert-warning">
-                                <strong>Pelunasan Sisa Kamar (70%):</strong>
+                                <strong>Pelunasan Sisa Kamar ({{ $persenSisa }}%):</strong>
                                 Tamu wajib melunasi sebesar <strong>{{ numberToRupiah($reservasi->sisa_tagihan_kamar) }}</strong> sebelum kunci kamar diserahkan.
                             </div>
 

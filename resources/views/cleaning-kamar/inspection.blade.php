@@ -41,7 +41,7 @@
                                 @endforelse
                             </td>
                             <td>
-                                Rp {{ number_format($folio->total_biaya_denda, 0, ',', '.') }}
+                                {{ numberToRupiah($folio->total_biaya_denda) }}
                             </td>
                             <td>
                                 <a href="{{ route('folio.show', $folio->id_folio) }}"

@@ -18,8 +18,8 @@
                         <th>Tanggal In - Out</th>
                         <th>Kamar</th>
                         <th>Total Kamar</th>
-                        <th>DP (30%)</th>
-                        <th>Sisa (70%)</th>
+                        <th>DP / Bayar Awal</th>
+                        <th>Sisa Tagihan</th>
                         <th>Status Bayar</th>
                         <th>Status Reservasi</th>
                         <th class="text-end">Bukti</th>

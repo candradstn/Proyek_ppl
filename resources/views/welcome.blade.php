@@ -132,7 +132,7 @@
                             <p>Kapasitas: {{ $tipe->kapasitas_tamu }} tamu</p>
                             <p>Fasilitas: {{ $tipe->fasilitas ?: 'Belum dicatat' }}</p>
                             <p class="text-primary fs-5 fw-bold">
-                                Rp {{ number_format($tipe->harga_per_malam, 0, ',', '.') }}
+                                {{ numberToRupiah($tipe->harga_per_malam) }}
                                 <span class="fs-6 text-muted fw-normal">/ malam</span>
                             </p>
                         @endif

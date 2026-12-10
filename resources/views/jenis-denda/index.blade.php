@@ -61,7 +61,7 @@
                                         <span class="badge text-bg-danger">Kerusakan</span>
                                     @endif
                                 </td>
-                                <td>Rp {{ number_format($item->nominal_denda, 0, ',', '.') }}</td>
+                                <td>{{ numberToRupiah($item->nominal_denda) }}</td>
                                 <td>
                                     <a href="{{ route('jenis-denda.edit', $item->id_jenis_denda) }}"
                                        class="btn btn-warning btn-sm">

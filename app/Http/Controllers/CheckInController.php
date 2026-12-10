@@ -14,6 +14,12 @@ use Illuminate\Support\Facades\DB;
 
 class CheckInController extends Controller
 {
+    private const STATUS_KAMAR_TIDAK_SIAP = [
+        Kamar::STATUS_TERISI,
+        Kamar::STATUS_KOTOR,
+        Kamar::STATUS_SEDANG_DIBERSIHKAN,
+    ];
+
     /**
      * Daftar reservasi Confirmed (siap Check-In) & riwayat Check-In
      */
@@ -62,6 +68,15 @@ class CheckInController extends Controller
                 ->with('error', "Reservasi {$reservasi->kode_booking} tidak dapat di-check-in karena berstatus {$reservasi->status_reservasi}.");
         }
 
+        foreach ($reservasi->detailReservasi as $detail) {
+            $kamar = $detail->kamar;
+
+            if ($kamar && $this->cekKamarBelumSiap($kamar)) {
+                return redirect()->route('check-in.index')
+                    ->with('error', $this->pesanKamarBelumSiap($reservasi, $kamar));
+            }
+        }
+
         $metodes = MetodePembayaran::orderBy('nama_metode')->get();
 
         return view('check-in.create', compact('reservasi', 'metodes'));
@@ -90,6 +105,17 @@ class CheckInController extends Controller
                     throw new \RuntimeException('Data Check-In untuk reservasi ini sudah tercatat.');
                 }
 
+                $kamars = [];
+                foreach ($reservasi->detailReservasi as $detail) {
+                    $kamar = Kamar::lockForUpdate()->findOrFail($detail->id_kamar);
+
+                    if ($this->cekKamarBelumSiap($kamar)) {
+                        throw new \RuntimeException($this->pesanKamarBelumSiap($reservasi, $kamar));
+                    }
+
+                    $kamars[] = $kamar;
+                }
+
                 $sisaTagihan = (int) $reservasi->sisa_tagihan_kamar;
                 $nominalPelunasan = $sisaTagihan > 0 ? $sisaTagihan : 0;
                 $idMetodePelunasan = $sisaTagihan > 0 ? $request->id_metode_pelunasan : null;
@@ -114,9 +140,8 @@ class CheckInController extends Controller
                 ]);
 
                 // 3. Update seluruh kamar pada reservasi -> Terisi
-                foreach ($reservasi->detailReservasi as $detail) {
-                    $kamar = Kamar::lockForUpdate()->findOrFail($detail->id_kamar);
-                    $kamar->update(['status_kamar' => 'Terisi']);
+                foreach ($kamars as $kamar) {
+                    $kamar->update(['status_kamar' => Kamar::STATUS_TERISI]);
                 }
 
                 // 4. Otomatis buka header folio aktif (serah terima ke Anggota 2)
@@ -137,5 +162,15 @@ class CheckInController extends Controller
         } catch (\RuntimeException $e) {
             return redirect()->route('check-in.index')->with('error', $e->getMessage());
         }
+    }
+
+    private function cekKamarBelumSiap(Kamar $kamar): bool
+    {
+        return in_array($kamar->status_kamar, self::STATUS_KAMAR_TIDAK_SIAP, true);
+    }
+
+    private function pesanKamarBelumSiap(Reservasi $reservasi, Kamar $kamar): string
+    {
+        return "Reservasi {$reservasi->kode_booking} belum dapat di-check-in karena Kamar {$kamar->nomor_kamar} masih berstatus {$kamar->status_kamar}.";
     }
 }

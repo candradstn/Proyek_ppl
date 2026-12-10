@@ -43,13 +43,13 @@
             </div>
             <div class="card-body">
                 <p>Biaya kamar:
-                    Rp {{ number_format($folio->total_biaya_kamar, 0, ',', '.') }}
+                    {{ numberToRupiah($folio->total_biaya_kamar) }}
                 </p>
                 <p>Total denda:
-                    Rp {{ number_format($folio->total_biaya_denda, 0, ',', '.') }}
+                    {{ numberToRupiah($folio->total_biaya_denda) }}
                 </p>
                 <strong>Sisa tagihan:
-                    Rp {{ number_format($folio->sisa_tagihan, 0, ',', '.') }}
+                    {{ numberToRupiah($folio->sisa_tagihan) }}
                 </strong>
             </div>
         </div>
@@ -80,7 +80,7 @@
                                 <td>{{ $detail->jenisDenda->nama_item }}</td>
                                 <td>{{ $detail->jumlah }}</td>
                                 <td>
-                                    Rp {{ number_format($detail->subtotal, 0, ',', '.') }}
+                                    {{ numberToRupiah($detail->subtotal) }}
                                 </td>
                                 <td>{{ $detail->pegawai->name }}</td>
                                 <td>{{ $detail->catatan_kejadian ?? '-' }}</td>
@@ -129,7 +129,7 @@
                             @foreach ($jenisDendas as $jenis)
                                 <option value="{{ $jenis->id_jenis_denda }}">
                                     {{ $jenis->nama_item }} —
-                                    Rp {{ number_format($jenis->nominal_denda, 0, ',', '.') }}
+                                    {{ numberToRupiah($jenis->nominal_denda) }}
                                 </option>
                             @endforeach
                         </select>

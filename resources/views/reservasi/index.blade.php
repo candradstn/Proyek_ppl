@@ -132,7 +132,7 @@
             <form method="GET" action="{{ route('reservasi.index') }}" class="d-flex gap-2">
                 <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
                     <option value="">Semua Status</option>
-                    @foreach (['Pending', 'Confirmed', 'Checked-In', 'Selesai', 'Batal'] as $st)
+                    @foreach (['Pending', 'Confirmed', 'Checked-In', 'Selesai', 'Batal', 'Expired'] as $st)
                         <option value="{{ $st }}" {{ $statusFilter === $st ? 'selected' : '' }}>{{ $st }}</option>
                     @endforeach
                 </select>
@@ -217,7 +217,9 @@
         {{ $reservasis->links() }}
     </div>
 </div>
+@endsection
 
+@push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const checkInInput = document.querySelector('input[name="tgl_checkin_rencana"]');
@@ -318,4 +320,4 @@ document.addEventListener('DOMContentLoaded', function () {
     hitungWalkIn();
 });
 </script>
-@endsection
+@endpush
