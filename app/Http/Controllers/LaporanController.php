@@ -20,7 +20,6 @@ class LaporanController extends Controller
         $tanggalMulai   = $request->query('tanggal_mulai', Carbon::now()->startOfMonth()->toDateString());
         $tanggalSelesai = $request->query('tanggal_selesai', Carbon::now()->toDateString());
 
-        // 1. Rekapitulasi Pendapatan per Channel Reservasi (dari Check-Out selesai)
         $rekapChannel = DB::table('channel_reservasi')
             ->leftJoin('reservasi', 'channel_reservasi.id_channel', '=', 'reservasi.id_channel')
             ->leftJoin('check_in', 'reservasi.id_reservasi', '=', 'check_in.id_reservasi')
@@ -46,7 +45,6 @@ class LaporanController extends Controller
             ->orderByDesc('total_pendapatan')
             ->get();
 
-        // 2. Rekapitulasi Pelanggaran & Kerusakan (detail_folio + jenis_denda)
         $rekapDenda = DB::table('detail_folio')
             ->join('jenis_denda', 'detail_folio.id_jenis_denda', '=', 'jenis_denda.id_jenis_denda')
             ->whereDate('detail_folio.waktu_kejadian', '>=', $tanggalMulai)
