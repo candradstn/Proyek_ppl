@@ -7,7 +7,9 @@
     <div class="card card-outline card-primary shadow-sm">
         <div class="card-header text-center">
             <a href="{{ route('katalog') }}" class="h2 text-decoration-none text-dark">
-                <b>Reservasi</b> Hotel
+                <img src="{{ asset('images/hotel-california.png') }}"
+                 alt="Hotel California"
+                 style="height: 40px; width: auto;">
             </a>
         </div>
 
