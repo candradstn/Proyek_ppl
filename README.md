@@ -262,18 +262,17 @@ erDiagram
 ---
 
 ## Cara Instalasi & Menjalankan Aplikasi
+**Clone repositori dan masuk ke direktori proyek:**
+   ```bash
+   git clone https://github.com/candradstn/Proyek_ppl.git
+   cd Proyek_ppl
+   ```
 
 ### Opsi 1: Menggunakan Docker (Direkomendasikan)
 
 Pastikan **Docker Desktop** sudah terpasang dan berjalan.
 
-1. **Clone repositori dan masuk ke direktori proyek:**
-   ```bash
-   git clone [https://github.com/candradstn/Proyek_ppl.git](https://github.com/candradstn/Proyek_ppl.git)
-   cd Proyek_ppl
-   ```
-
-2. **Siapkan file konfigurasi environment:**
+1. **Siapkan file konfigurasi environment:**
    ```bash
    cp .env.example .env
    ```
@@ -289,12 +288,12 @@ Pastikan **Docker Desktop** sudah terpasang dan berjalan.
    DB_PASSWORD=Post123
    ```
 
-3. **Bangun image dan jalankan seluruh container (`app`, `web`, `db`):**
+2. **Bangun image dan jalankan seluruh container (`app`, `web`, `db`):**
    ```bash
    docker compose up -d --build
    ```
 
-4. **Instal dependensi PHP, generate key, jalankan migrasi + seeder, dan buat symlink storage:**
+3. **Instal dependensi PHP, generate key, jalankan migrasi + seeder, dan buat symlink storage:**
    ```bash
    docker compose exec app composer install
    docker compose exec app php artisan key:generate
@@ -302,7 +301,7 @@ Pastikan **Docker Desktop** sudah terpasang dan berjalan.
    docker compose exec app sh -c "rm -rf public/storage && php artisan storage:link"
    ```
 
-5. **Buka aplikasi di browser:** `http://localhost:8080`
+4. **Buka aplikasi di browser:** `http://localhost:8080`
 
 ---
 
