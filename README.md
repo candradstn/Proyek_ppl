@@ -23,9 +23,9 @@ Seluruh data master dilengkapi dengan operasi **CRUD penuh**, validasi sisi serv
 * **M1 — Tipe Kamar (`tipe_kamar`):** Mengelola kategori kamar beserta kapasitas tamu, tarif per malam, fasilitas (berelasi `1:N` dengan `kamar`).
 * **M2 — Unit Kamar (`kamar`):** Mengelola nomor kamar, lantai, foto kamar, dan status operasional kamar (`Tersedia`, `Dipesan`, `Terisi`, `Kotor`, `Sedang Dibersihkan`) yang berelasi `belongsTo` ke `tipe_kamar`.
 * **M3 — Jenis Denda (`jenis_denda`):** Mengelola katalog tarif denda pelanggaran/kerusakan.
-* **M4 Data Tamu (`tamu`):** Profil data tamu terdaftar maupun *walk-in* (berelasi dengan `users`).
-* **M5 Metode Pembayaran (`metode_pembayaran`):** Daftar kanal pembayaran hotel.
-* **M6 Channel Reservasi (`channel_reservasi`):** Pengaturan skema pembayaran awal tiap kanal reservasi (`Online Website` dengan DP 30% dan `Di Tempat` dengan pelunasan 100%).
+* **M4 — Data Tamu (`tamu`):** Profil data tamu terdaftar maupun *walk-in* (berelasi dengan `users`).
+* **M5 — Metode Pembayaran (`metode_pembayaran`):** Daftar kanal pembayaran hotel.
+* **M6 — Channel Reservasi (`channel_reservasi`):** Pengaturan skema pembayaran awal tiap kanal reservasi (`Online Website` dengan DP 30% dan `Di Tempat` dengan pelunasan 100%).
 
 ### 2. Transaksi Utama (T1 – T5) & Laporan
 * **T1 — Reservasi Online & Walk-In (`reservasi` & `detail_reservasi`):** Transaksi berbentuk *header* dan *detail* yang disimpan secara atomik menggunakan `DB::transaction()`. Mendukung validasi anti-bentrok tanggal, penguncian kamar sementara selama 15 menit pada pemesanan online hingga bukti DP 30% diunggah, serta mengubah status kamar menjadi `Dipesan`.
@@ -48,11 +48,11 @@ Pembatasan akses dikelola dari basis data melalui tabel `roles` dan `user_roles`
 | Katalog & Detail Kamar Publik | R | R | R | - | R |
 | Dashboard Operasional Hotel | - | - | R | - | R |
 | **M1** — Data Master Tipe Kamar | - | - | - | - | CRUD |
-| **M1b** — Data Master Tamu | - | - | CRUD | - | CRUD |
-| **M2** — Data Master Unit Kamar | R | R | CRUD | - | CRUD |
-| **M2b** — Data Master Metode Pembayaran | - | R | CRUD | - | CRUD |
-| **M3** — Data Master Jenis Denda | - | - | CRUD | - | CRUD |
-| **M3b** — Data Master Channel Reservasi | - | - | CRUD | - | CRUD |
+| **M2** — Data Master Unit Kamar | R | R | - | - | CRUD |
+| **M3** — Data Master Jenis Denda | - | - | - | - | CRUD |
+| **M4** — Data Master Tamu | - | - | CRUD | - | CRUD |
+| **M5** — Data Master Metode Pembayaran | - | R | - | - | CRUD |
+| **M6** — Data Master Channel Reservasi | - | - | - | - | CRUD |
 | **T1** — Reservasi Online & Walk-In | - | CRU *(miliknya)* | CR | - | - |
 | **T2** — Check-In & Pelunasan | - | R *(miliknya)* | CR | - | - |
 | **T3** — Folio & Pencatatan Denda | - | - | CR | CR | - |
