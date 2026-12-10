@@ -6,9 +6,6 @@
     <div class="card">
         <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
             <h5 class="card-title mb-0">Daftar Channel Reservasi</h5>
-            <a href="{{ route('channel-reservasi.create') }}" class="btn btn-primary btn-sm">
-                <i class="bi bi-plus-lg"></i> Tambah Channel
-            </a>
         </div>
 
         <div class="card-body">

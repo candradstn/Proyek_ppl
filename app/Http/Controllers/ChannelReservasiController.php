@@ -23,35 +23,6 @@ class ChannelReservasiController extends Controller
         return view('channel-reservasi.index', compact('channels', 'search'));
     }
 
-    public function create()
-    {
-        return view('channel-reservasi.create');
-    }
-
-    public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'nama_channel'     => 'required|string|max:50|unique:channel_reservasi,nama_channel',
-            'skema_bayar_awal' => 'required|in:Lunas,DP',
-            'persen_bayar_awal'=> 'required|integer|min:1|max:100',
-        ], [
-            'nama_channel.required'      => 'Nama channel reservasi wajib diisi.',
-            'nama_channel.max'           => 'Nama channel maksimal 50 karakter.',
-            'nama_channel.unique'        => 'Nama channel sudah terdaftar.',
-            'skema_bayar_awal.required'  => 'Skema bayar awal wajib dipilih.',
-            'skema_bayar_awal.in'        => 'Skema bayar awal harus Lunas atau DP.',
-            'persen_bayar_awal.required' => 'Persentase bayar awal wajib diisi.',
-            'persen_bayar_awal.integer'  => 'Persentase harus berupa angka bulat.',
-            'persen_bayar_awal.min'      => 'Persentase minimal 1%.',
-            'persen_bayar_awal.max'      => 'Persentase maksimal 100%.',
-        ]);
-
-        ChannelReservasi::create($validated);
-
-        return redirect()->route('channel-reservasi.index')
-            ->with('success', 'Channel reservasi berhasil ditambahkan.');
-    }
-
     public function edit($id)
     {
         $channel = ChannelReservasi::findOrFail($id);
