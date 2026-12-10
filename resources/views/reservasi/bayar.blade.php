@@ -22,11 +22,15 @@
                     {{-- Ringkasan Biaya (sama seperti form depan) --}}
                     @php
                         $jumlahMalam = $reservasi->jumlah_malam ?? max(1, \Carbon\Carbon::parse($reservasi->tgl_checkin_rencana)->diffInDays(\Carbon\Carbon::parse($reservasi->tgl_checkout_rencana)));
+                        $persenDp = $reservasi->total_harga_kamar > 0
+                            ? (int) round(($reservasi->nominal_bayar_awal / $reservasi->total_harga_kamar) * 100)
+                            : (int) ($reservasi->channel->persen_bayar_awal ?? 30);
+                        $persenSisa = max(0, 100 - $persenDp);
                     @endphp
                     <div class="p-3 mb-3 rounded border bg-body-secondary">
                         <div class="d-flex justify-content-between mb-1">
                             <span>Kamar Dipesan:</span>
-                            <strong>{{ $reservasi->detailReservasi->map(fn($d) => 'Kamar ' . ($d->kamar->nomor_kamar ?? '-'))->implode(', ') }}</strong>
+                            <strong>{{ $reservasi->detailReservasi->map(function ($d) { return 'Kamar ' . ($d->kamar->nomor_kamar ?? '-'); })->implode(', ') }}</strong>
                         </div>
                         <div class="d-flex justify-content-between mb-1">
                             <span>Lama Menginap:</span>
@@ -34,15 +38,15 @@
                         </div>
                         <div class="d-flex justify-content-between mb-1">
                             <span>Total Harga Kamar:</span>
-                            <strong>Rp {{ number_format($reservasi->total_harga_kamar, 0, ',', '.') }}</strong>
+                            <strong>{{ numberToRupiah($reservasi->total_harga_kamar) }}</strong>
                         </div>
                         <div class="d-flex justify-content-between text-primary fw-bold mb-1">
-                            <span>Wajib Bayar DP (30%):</span>
-                            <span>Rp {{ number_format($reservasi->nominal_bayar_awal, 0, ',', '.') }}</span>
+                            <span>Wajib Bayar DP ({{ $persenDp }}%):</span>
+                            <span>{{ numberToRupiah($reservasi->nominal_bayar_awal) }}</span>
                         </div>
                         <div class="d-flex justify-content-between text-muted small">
-                            <span>Sisa Pelunasan saat Check-In (70%):</span>
-                            <span>Rp {{ number_format($reservasi->sisa_tagihan_kamar, 0, ',', '.') }}</span>
+                            <span>Sisa Pelunasan saat Check-In ({{ $persenSisa }}%):</span>
+                            <span>{{ numberToRupiah($reservasi->sisa_tagihan_kamar) }}</span>
                         </div>
                     </div>
 
@@ -57,6 +61,7 @@
                                 @foreach ($metodes as $metode)
                                     <option value="{{ $metode->id_metode }}"
                                             data-nama="{{ strtolower($metode->nama_metode) }}"
+                                            data-rekening="{{ $metode->nomor_rekening ?? '' }}"
                                             {{ old('id_metode_bayar_awal') == $metode->id_metode ? 'selected' : '' }}>
                                         {{ $metode->nama_metode }}
                                     </option>
@@ -67,7 +72,7 @@
                             @enderror
                         </div>
 
-                        {{-- Box Dinamis QRIS / Transfer BCA --}}
+                        {{-- Box Dinamis Instruksi Pembayaran --}}
                         <div id="box-qris" class="alert alert-info d-none mb-3">
                             <div class="d-flex flex-column flex-md-row align-items-center gap-3">
                                 {{-- Sesuaikan nama file gambar QRIS dengan yang sebelumnya dipakai di booking.blade.php --}}
@@ -81,35 +86,27 @@
                                         Scan kode QRIS di samping menggunakan aplikasi mobile banking atau e-wallet, lalu unggah bukti pembayarannya.
                                     </p>
                                     <p class="mb-0">
-                                        Nominal DP (30%) yang harus dibayar:
-                                        <strong>Rp {{ number_format($reservasi->nominal_bayar_awal, 0, ',', '.') }}</strong>
+                                        Nominal DP ({{ $persenDp }}%) yang harus dibayar:
+                                        <strong>{{ numberToRupiah($reservasi->nominal_bayar_awal) }}</strong>
                                     </p>
                                 </div>
                             </div>
                         </div>
 
-                        <div id="box-bca" class="alert alert-info d-none mb-3">
-                            <h6 class="fw-bold mb-1">Pembayaran via Transfer BCA (1234567890 a.n. Hotel California)</h6>
-                            <p class="mb-2 small">
-                                Silakan transfer ke nomor rekening <strong>1234567890 a.n. Hotel California</strong> lalu unggah bukti transfer.
-                            </p>
-                            <p class="mb-0">
-                                Nominal DP (30%) yang harus dibayar:
-                                <strong>Rp {{ number_format($reservasi->nominal_bayar_awal, 0, ',', '.') }}</strong>
-                            </p>
-                        </div>
-
                         <div id="box-lainnya" class="alert alert-info d-none mb-3">
                             <h6 class="fw-bold mb-1" id="judul-metode-lain">Instruksi Pembayaran</h6>
+                            <p class="mb-2 small d-none" id="detail-rekening-wrap">
+                                Silakan transfer ke nomor rekening <strong id="teks-rekening"></strong> lalu unggah bukti pembayaran.
+                            </p>
                             <p class="mb-0">
-                                Nominal DP (30%) yang harus dibayar:
-                                <strong>Rp {{ number_format($reservasi->nominal_bayar_awal, 0, ',', '.') }}</strong>
+                                Nominal DP ({{ $persenDp }}%) yang harus dibayar:
+                                <strong>{{ numberToRupiah($reservasi->nominal_bayar_awal) }}</strong>
                             </p>
                         </div>
 
                         <div class="mb-4">
                             <label for="bukti_bayar" class="form-label fw-semibold">
-                                Upload Bukti Bayar DP 30% (JPG, PNG, PDF - Maks 2 MB)
+                                Upload Bukti Bayar DP {{ $persenDp }}% (JPG, PNG, PDF - Maks 2 MB)
                             </label>
                             <input type="file" name="bukti_bayar" id="bukti_bayar"
                                    class="form-control @error('bukti_bayar') is-invalid @enderror"
@@ -131,31 +128,42 @@
         </div>
     </div>
 </div>
+@endsection
 
+@push('scripts')
 <script>
-    // Toggle tampilan instruksi QRIS vs BCA
+    // Toggle tampilan instruksi pembayaran sesuai metode dari database
     const selectMetode = document.getElementById('id_metode_bayar_awal');
     const boxQris = document.getElementById('box-qris');
-    const boxBca = document.getElementById('box-bca');
     const boxLainnya = document.getElementById('box-lainnya');
     const judulLain = document.getElementById('judul-metode-lain');
+    const detailRekeningWrap = document.getElementById('detail-rekening-wrap');
+    const teksRekening = document.getElementById('teks-rekening');
 
     function updateInstruksiBayar() {
         const opt = selectMetode.options[selectMetode.selectedIndex];
         const nama = (opt?.dataset?.nama || '').toLowerCase();
+        const label = (opt?.text || '').trim();
+        const rekening = (opt?.dataset?.rekening || '').trim();
 
         boxQris.classList.add('d-none');
-        boxBca.classList.add('d-none');
         boxLainnya.classList.add('d-none');
+        detailRekeningWrap.classList.add('d-none');
 
         if (!nama) return;
 
         if (nama.includes('qris')) {
             boxQris.classList.remove('d-none');
-        } else if (nama.includes('bca') || nama.includes('transfer')) {
-            boxBca.classList.remove('d-none');
         } else {
-            judulLain.textContent = 'Pembayaran via ' + opt.text.trim();
+            judulLain.textContent = rekening
+                ? 'Pembayaran via ' + label + ' (' + rekening + ')'
+                : 'Pembayaran via ' + label;
+
+            if (rekening) {
+                teksRekening.textContent = rekening;
+                detailRekeningWrap.classList.remove('d-none');
+            }
+
             boxLainnya.classList.remove('d-none');
         }
     }
@@ -184,4 +192,4 @@
     }, 1000);
     @endif
 </script>
-@endsection
+@endpush

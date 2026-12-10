@@ -42,7 +42,7 @@ class ResetPasswordController extends Controller
         }
 
         $userRole = UserRole::with('role')->where('user_id', Auth::id())->first();
-        $namaRole = $userRole?->role?->nama_role;
+        $namaRole = strtolower(trim($userRole?->role?->nama_role ?? ''));
 
         session([
             'user_role_id' => $userRole?->role_id,
@@ -59,7 +59,12 @@ class ResetPasswordController extends Controller
                 ->with('success', 'Password berhasil diperbarui.');
         }
 
-        if ($namaRole === 'admin' || $namaRole === 'resepsionis') {
+        if ($namaRole === 'resepsionis') {
+            return redirect()->route('reservasi.index')
+                ->with('success', 'Password berhasil diperbarui.');
+        }
+
+        if ($namaRole === 'admin') {
             return redirect('/dashboard')
                 ->with('success', 'Password berhasil diperbarui.');
         }

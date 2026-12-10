@@ -15,16 +15,16 @@
         <hr>
 
         <p>Biaya kamar:
-            Rp {{ number_format($folio->total_biaya_kamar, 0, ',', '.') }}
+            {{ numberToRupiah($folio->total_biaya_kamar) }}
         </p>
         <p>Total denda:
-            Rp {{ number_format($folio->total_biaya_denda, 0, ',', '.') }}
+            {{ numberToRupiah($folio->total_biaya_denda) }}
         </p>
         <p><strong>Total keseluruhan:
-            Rp {{ number_format($totalKeseluruhan, 0, ',', '.') }}
+            {{ numberToRupiah($totalKeseluruhan) }}
         </strong></p>
         <p class="text-danger"><strong>Sisa yang harus dibayar:
-            Rp {{ number_format($sisaTagihan, 0, ',', '.') }}
+            {{ numberToRupiah($sisaTagihan) }}
         </strong></p>
 
         <div class="table-responsive mb-3">
@@ -43,7 +43,7 @@
                             <td>{{ $detail->jenisDenda->nama_item }}</td>
                             <td>{{ $detail->jumlah }}</td>
                             <td>
-                                Rp {{ number_format($detail->subtotal, 0, ',', '.') }}
+                                {{ numberToRupiah($detail->subtotal) }}
                             </td>
                             <td>{{ $detail->catatan_kejadian ?? '-' }}</td>
                         </tr>

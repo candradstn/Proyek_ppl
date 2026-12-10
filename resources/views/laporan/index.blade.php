@@ -106,9 +106,9 @@
                                     @endif
                                 </td>
                                 <td class="text-center">{{ $row->jumlah_checkout }}</td>
-                                <td class="text-end">Rp {{ number_format($row->total_kamar, 0, ',', '.') }}</td>
-                                <td class="text-end">Rp {{ number_format($row->total_denda, 0, ',', '.') }}</td>
-                                <td class="text-end fw-semibold">Rp {{ number_format($row->total_pendapatan, 0, ',', '.') }}</td>
+                                <td class="text-end">{{ numberToRupiah($row->total_kamar) }}</td>
+                                <td class="text-end">{{ numberToRupiah($row->total_denda) }}</td>
+                                <td class="text-end fw-semibold">{{ numberToRupiah($row->total_pendapatan) }}</td>
                             </tr>
                         @empty
                             <tr>
@@ -121,9 +121,9 @@
                             <tr>
                                 <td colspan="3" class="text-end">TOTAL</td>
                                 <td class="text-center">{{ $ringkasan['total_checkout'] }}</td>
-                                <td class="text-end">Rp {{ number_format($ringkasan['total_kamar'], 0, ',', '.') }}</td>
-                                <td class="text-end">Rp {{ number_format($ringkasan['total_denda'], 0, ',', '.') }}</td>
-                                <td class="text-end">Rp {{ number_format($ringkasan['total_pendapatan'], 0, ',', '.') }}</td>
+                                <td class="text-end">{{ numberToRupiah($ringkasan['total_kamar']) }}</td>
+                                <td class="text-end">{{ numberToRupiah($ringkasan['total_denda']) }}</td>
+                                <td class="text-end">{{ numberToRupiah($ringkasan['total_pendapatan']) }}</td>
                             </tr>
                         </tfoot>
                     @endif
@@ -166,7 +166,7 @@
                                         </td>
                                         <td class="text-center">{{ $denda->frekuensi_kejadian }}x</td>
                                         <td class="text-center">{{ $denda->total_unit }}</td>
-                                        <td class="text-end fw-semibold">Rp {{ number_format($denda->total_nominal, 0, ',', '.') }}</td>
+                                        <td class="text-end fw-semibold">{{ numberToRupiah($denda->total_nominal) }}</td>
                                     </tr>
                                 @empty
                                     <tr>
@@ -181,7 +181,7 @@
                                     <tr>
                                         <td colspan="4" class="text-end">TOTAL DENDA</td>
                                         <td class="text-center">{{ $rekapDenda->sum('total_unit') }}</td>
-                                        <td class="text-end">Rp {{ number_format($rekapDenda->sum('total_nominal'), 0, ',', '.') }}</td>
+                                        <td class="text-end">{{ numberToRupiah($rekapDenda->sum('total_nominal')) }}</td>
                                     </tr>
                                 </tfoot>
                             @endif

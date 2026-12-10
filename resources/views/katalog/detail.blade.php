@@ -93,7 +93,7 @@
 
                             @if ($tipe)
                                 <p class="fs-4 fw-bold text-primary mb-md-0">
-                                    Rp {{ number_format($tipe->harga_per_malam, 0, ',', '.') }}
+                                    {{ numberToRupiah($tipe->harga_per_malam) }}
                                     <span class="fs-6 text-muted fw-normal">/ malam</span>
                                 </p>
                             @endif

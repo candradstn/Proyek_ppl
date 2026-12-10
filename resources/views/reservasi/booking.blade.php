@@ -16,7 +16,7 @@
         <div class="d-flex justify-content-between align-items-center mb-3">
             <div>
                 <h1 class="h4 mb-1">Formulir Pemesanan Kamar</h1>
-                <p class="text-body-secondary small mb-0">Lengkapi data pemesan, periksa ketersediaan kamar pada tanggal menginap, dan unggah bukti DP 30%.</p>
+                <p class="text-body-secondary small mb-0">Lengkapi data pemesan dan pilih kamar pada tanggal menginap, lalu lanjutkan pembayaran DP {{ $persenDp }}% pada tahap berikutnya.</p>
             </div>
             <a href="{{ route('katalog') }}" class="btn btn-outline-secondary btn-sm">
                 <i class="bi bi-arrow-left"></i> Kembali ke Katalog
@@ -25,7 +25,7 @@
 
         <div class="card shadow-sm">
             <div class="card-header bg-body">
-                <strong>Form Pemesanan Online (DP 30%)</strong>
+                <strong>Form Pemesanan Online (DP {{ $persenDp }}%)</strong>
             </div>
             <div class="card-body">
                 <form method="POST" action="{{ route('booking.store') }}" enctype="multipart/form-data">
@@ -143,11 +143,11 @@
                                 <strong id="calcTotal">Rp 0</strong>
                             </div>
                             <div class="d-flex justify-content-between small text-primary">
-                                <span>Wajib Bayar DP (30%):</span>
+                                <span>Wajib Bayar DP ({{ $persenDp }}%):</span>
                                 <strong id="calcDp">Rp 0</strong>
                             </div>
                             <div class="d-flex justify-content-between small text-body-secondary">
-                                <span>Sisa Pelunasan saat Check-In (70%):</span>
+                                <span>Sisa Pelunasan saat Check-In ({{ $persenSisa }}%):</span>
                                 <span id="calcSisa">Rp 0</span>
                             </div>
                         </div>
@@ -172,20 +172,14 @@ document.addEventListener('DOMContentLoaded', function () {
     const checkInInput = document.querySelector('input[name="tgl_checkin_rencana"]');
     const checkOutInput = document.querySelector('input[name="tgl_checkout_rencana"]');
     const kamarCheckboxes = document.querySelectorAll('input[name="kamar_ids[]"]');
-    const metodeSelect = document.getElementById('metodeBayarSelect');
     const statusCekEl = document.getElementById('statusCekTanggal');
     const cekUrl = "{{ route('kamar.cek-tersedia') }}";
+    const persenDp = {{ $persenDp }};
 
     const calcMalam = document.getElementById('calcMalam');
     const calcTotal = document.getElementById('calcTotal');
     const calcDp = document.getElementById('calcDp');
     const calcSisa = document.getElementById('calcSisa');
-
-    const infoBox = document.getElementById('infoPembayaranBox');
-    const qrisWrap = document.getElementById('qrisPreviewWrap');
-    const judulBayar = document.getElementById('judulInstruksiBayar');
-    const detailBayar = document.getElementById('detailInstruksiBayar');
-    const ringkasanDp = document.getElementById('ringkasanDpText');
 
     function formatRp(num) {
         return 'Rp ' + Math.round(num).toLocaleString('id-ID');
@@ -275,46 +269,18 @@ document.addEventListener('DOMContentLoaded', function () {
         });
 
         const total = hargaPerMalam * malam;
-        const dp = Math.round(total * 0.3);
+        const dp = Math.round(total * (persenDp / 100));
         const sisa = Math.max(0, total - dp);
 
         calcMalam.textContent = malam + ' malam';
         calcTotal.textContent = formatRp(total);
         calcDp.textContent = formatRp(dp);
         calcSisa.textContent = formatRp(sisa);
-        if (ringkasanDp) ringkasanDp.textContent = formatRp(dp);
-
-        updateMetodeInfo();
-    }
-
-    function updateMetodeInfo() {
-        if (!metodeSelect || !metodeSelect.value) {
-            infoBox?.classList.add('d-none');
-            return;
-        }
-
-        const opt = metodeSelect.options[metodeSelect.selectedIndex];
-        const tipe = opt.dataset.tipe;
-        const rek = opt.dataset.rekening;
-
-        infoBox.classList.remove('d-none');
-        if (tipe === 'qris') {
-            qrisWrap.classList.remove('d-none');
-            judulBayar.textContent = 'Pembayaran via QRIS';
-            detailBayar.textContent = 'Scan kode QRIS di samping menggunakan aplikasi mobile banking atau e-wallet, lalu unggah bukti pembayarannya.';
-        } else {
-            qrisWrap.classList.add('d-none');
-            judulBayar.textContent = 'Pembayaran via ' + opt.text.trim();
-            detailBayar.textContent = rek
-                ? 'Silakan transfer ke nomor rekening ' + rek + ' lalu unggah bukti transfer.'
-                : 'Silakan lakukan pembayaran sesuai metode yang dipilih lalu unggah bukti pembayarannya.';
-        }
     }
 
     checkInInput?.addEventListener('change', () => { cekKetersediaanKamar(); updateRingkasan(); });
     checkOutInput?.addEventListener('change', () => { cekKetersediaanKamar(); updateRingkasan(); });
     kamarCheckboxes.forEach(cb => cb.addEventListener('change', updateRingkasan));
-    metodeSelect?.addEventListener('change', updateRingkasan);
 
     cekKetersediaanKamar();
     updateRingkasan();

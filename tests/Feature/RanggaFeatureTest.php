@@ -106,20 +106,25 @@ class RanggaFeatureTest extends TestCase
         $this->get('/laporan')->assertRedirect('/login');
     }
 
-    public function test_housekeeper_ditolak_403_pada_rute_khusus_resepsionis(): void
+    public function test_non_admin_ditolak_403_pada_rute_khusus_admin(): void
     {
         $housekeeper = $this->buatUserDenganRole('housekeeper');
+        $resepsionis = $this->buatUserDenganRole('resepsionis');
 
         $this->actingAs($housekeeper)->get('/jenis-denda')->assertStatus(403);
         $this->actingAs($housekeeper)->get('/channel-reservasi')->assertStatus(403);
         $this->actingAs($housekeeper)->get('/laporan')->assertStatus(403);
+
+        $this->actingAs($resepsionis)->get('/jenis-denda')->assertStatus(403);
+        $this->actingAs($resepsionis)->get('/channel-reservasi')->assertStatus(403);
+        $this->actingAs($resepsionis)->get('/laporan')->assertStatus(403);
     }
 
-    public function test_resepsionis_dapat_mengelola_master_jenis_denda_dan_channel(): void
+    public function test_admin_dapat_mengelola_master_jenis_denda_dan_channel(): void
     {
-        $resepsionis = $this->buatUserDenganRole('resepsionis');
+        $admin = $this->buatUserDenganRole('admin');
 
-        $this->actingAs($resepsionis)->post('/jenis-denda', [
+        $this->actingAs($admin)->post('/jenis-denda', [
             'nama_item'     => 'Kunci Kamar Hilang',
             'kategori'      => 'Kerusakan',
             'nominal_denda' => 150000,
@@ -127,7 +132,7 @@ class RanggaFeatureTest extends TestCase
 
         $this->assertDatabaseHas('jenis_denda', ['nama_item' => 'Kunci Kamar Hilang']);
 
-        $this->actingAs($resepsionis)->post('/channel-reservasi', [
+        $this->actingAs($admin)->post('/channel-reservasi', [
             'nama_channel'      => 'Traveloka',
             'skema_bayar_awal'  => 'DP',
             'persen_bayar_awal' => 30,
@@ -136,24 +141,28 @@ class RanggaFeatureTest extends TestCase
         $this->assertDatabaseHas('channel_reservasi', ['nama_channel' => 'Traveloka']);
     }
 
-    public function test_resepsionis_dapat_membuka_laporan_dan_filter_tanggal(): void
+    public function test_admin_dapat_membuka_laporan_dan_filter_tanggal(): void
     {
-        $resepsionis = $this->buatUserDenganRole('resepsionis');
+        $admin = $this->buatUserDenganRole('admin');
 
-        $this->actingAs($resepsionis)
+        $this->actingAs($admin)
             ->get('/laporan?tanggal_mulai=2026-12-01&tanggal_selesai=2026-12-31')
             ->assertStatus(200)
             ->assertSee('Laporan Operasional');
     }
 
-    public function test_resepsionis_hanya_bisa_pantau_cleaning_dan_ditolak_403_saat_eksekusi(): void
+    public function test_resepsionis_ditolak_403_pada_rute_khusus_housekeeper(): void
     {
         $resepsionis = $this->buatUserDenganRole('resepsionis');
         $data        = $this->siapkanDataCleaning($resepsionis);
 
         $this->actingAs($resepsionis)
             ->get('/cleaning')
-            ->assertStatus(200);
+            ->assertStatus(403);
+
+        $this->actingAs($resepsionis)
+            ->get('/cleaning/inspection')
+            ->assertStatus(403);
 
         $this->actingAs($resepsionis)
             ->patch("/cleaning/{$data['id_cleaning']}/mulai")

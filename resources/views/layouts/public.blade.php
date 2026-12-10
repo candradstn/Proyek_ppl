@@ -73,8 +73,10 @@
                     <a href="{{ route('login') }}" class="btn btn-outline-primary">Masuk</a>
                     <a href="{{ route('register') }}" class="btn btn-primary">Daftar</a>
                 @else
-                    @if (session('user_role') === 'admin' || session('user_role') === 'resepsionis')
+                    @if (session('user_role') === 'admin')
                         <a href="{{ route('dashboard') }}" class="btn btn-outline-primary btn-sm">Dashboard</a>
+                    @elseif (session('user_role') === 'resepsionis')
+                        <a href="{{ route('reservasi.index') }}" class="btn btn-outline-primary btn-sm">Kelola Reservasi</a>
                     @elseif (session('user_role') === 'housekeeper')
                         <a href="{{ route('cleaning.index') }}" class="btn btn-outline-primary btn-sm">Cleaning Kamar</a>
                     @endif

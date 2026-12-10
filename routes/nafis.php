@@ -34,14 +34,15 @@ Route::middleware(['auth', 'role:resepsionis'])->group(function () {
 Route::get('/kamar/{id}/detail', [KamarController::class, 'show'])
     ->name('kamar.detail');
 
-Route::middleware(['auth', 'role:housekeeper,resepsionis'])->group(function () {
+Route::middleware(['auth', 'role:housekeeper'])->group(function () {
     Route::get('/cleaning/inspection', [FolioController::class, 'inspection'])
         ->name('cleaning.inspection');
+});
 
+Route::middleware(['auth', 'role:housekeeper,resepsionis'])->group(function () {
     Route::get('/folios/{id}', [FolioController::class, 'show'])
         ->name('folio.show');
 
     Route::post('/folios/{id}/details', [FolioController::class, 'storeDetail'])
         ->name('folio.details.store');
-
 });

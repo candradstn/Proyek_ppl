@@ -85,13 +85,6 @@
                                                         <i class="bi bi-play-fill"></i> Mulai Bersihkan
                                                     </button>
                                                 </form>
-
-                                                @if (Route::has('folio.detail.create'))
-                                                    <a href="{{ route('folio.detail.create', ['checkout_id' => $item->id_checkout]) }}"
-                                                       class="btn btn-outline-danger btn-sm">
-                                                        <i class="bi bi-receipt"></i> Lapor Denda Folio
-                                                    </a>
-                                                @endif
                                             </div>
                                         @elseif ($item->status_cleaning === 'Sedang Dikerjakan')
                                             <form action="{{ route('cleaning.selesai', $item->id_cleaning) }}" method="POST">
