@@ -179,6 +179,7 @@ erDiagram
         varchar bukti_bayar
         varchar status_bayar_kamar
         varchar status_reservasi
+        timestamp expired_at
     }
 
     detail_reservasi {
